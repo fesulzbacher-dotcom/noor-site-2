@@ -50,5 +50,5 @@
 .stage.hud-off .hud,.stage.hud-off .hp,.stage.hud-off .hspot{opacity:0!important;pointer-events:none!important}
 @media(max-width:520px){.hp{width:54%;padding:10px 11px 12px}.hp strong{font-size:19px}.hp p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.hud *{animation:none!important}}
-.stage>img{transition:filter .8s}.stage.hud-live>img{filter:brightness(.74) contrast(1.08) saturate(.95)}.stage.hud-live::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 70% at 50% 50%,transparent 40%,rgba(0,0,0,.45))}.stage.hud-off>img{filter:none}.stage.hud-off::after{opacity:0}
+.stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(90% 70% at 50% 50%,rgba(0,0,0,.2) 30%,rgba(0,0,0,.5))}.stage.hud-live::after{opacity:1}.stage.hud-off::after{opacity:0}
 .hud .bar{text-shadow:0 0 4px #000,0 0 8px #000}

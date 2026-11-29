@@ -76,7 +76,9 @@ window.NoorHUD=function(stage,spots,opt={}){
   hud.classList.add('boot');stage.classList.add('hud-live');st.textContent='VARRENDO';let p=0;const pi=setInterval(()=>{p=Math.min(100,p+4);bar.style.setProperty('--p',p+'%');if(p>=100)clearInterval(pi)},reduce?1:90);
   T.querySelectorAll('.tg').forEach((g,i)=>setTimeout(()=>g.classList.add('on'),reduce?0:700+i*300));
   setTimeout(()=>{booted=true;st.textContent=spots.length+' DETALHES';},reduce?0:2400);
-  setTimeout(()=>{pick(0);tour=setInterval(()=>{if(auto&&!document.hidden)pick((cur+1)%spots.length)},6800)},reduce?0:3000);
+  setTimeout(()=>{if(dead)return;pick(0);tour=setInterval(()=>{if(auto&&!document.hidden)pick((cur+1)%spots.length)},6800)},reduce?0:3000);
  }
+ let dead=false;
+ return{destroy(){dead=true;clearInterval(tour);clearInterval(typer);ro.disconnect();io.disconnect()}};
 };
 })();

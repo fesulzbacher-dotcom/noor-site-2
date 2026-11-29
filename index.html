@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0c0b">
-<title>NOOR · Camada Luz</title>
+<title>NOOR Atelier</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -15,12 +15,16 @@
 <body>
 
 <header class="mast">
-  <a class="word" href="#topo" aria-label="NOOR Atelier. Toque para ouvir como se fala" title="Nóor se fala Nur">NOOR<small>ATELIER</small></a>
+  <a class="word" href="#topo" aria-label="NOOR Atelier. Toque para ouvir como se fala" title="Noor se fala Nur">NOOR<small>ATELIER</small></a>
   <nav aria-label="Navegação principal"><a href="#editorial">Editorial</a><a href="#primeira-luz">Primeira Luz</a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#objetos">Objetos de Luz</a><a href="#rotas">Rotas de Luz</a></nav>
-  <button class="burger" type="button" aria-label="Abrir menu"><i></i><i></i></button>
+  <div class="mright">
+    <button class="snd-btn" type="button" aria-label="Ligar a música" aria-pressed="false"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+    <button class="burger" type="button" aria-label="Abrir menu"><i></i><i></i></button>
+  </div>
 </header>
+<audio id="musica" src="img/musica.m4a" loop preload="none"></audio>
 <div class="menu" role="dialog" aria-label="Menu"><button class="x" type="button" aria-label="Fechar menu">×</button>
-  <nav><a href="#editorial">Editorial</a><a href="#lente">A Lente</a><a href="#primeira-luz">Primeira <em>Luz</em></a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#objetos">Objetos de <em>Luz</em></a><a href="#rotas">Rotas de <em>Luz</em></a></nav>
+  <nav><a href="#editorial">Editorial</a><a href="#primeira-luz">Primeira <em>Luz</em></a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#objetos">Objetos de <em>Luz</em></a><a href="#a-casa">A Casa</a><a href="#rotas">Rotas de <em>Luz</em></a></nav>
 </div>
 <div class="hudrail" aria-hidden="true"><span class="hr-code">00</span><i><b></b></i><span class="hr-name">ABERTURA</span></div>
 
@@ -29,27 +33,16 @@
   <video muted loop playsinline preload="auto" poster="img/capa.webp" aria-hidden="true"><source src="img/abertura.mp4" type="video/mp4"></video>
   <div class="veil"></div>
   <div class="t">
-    <button class="say" type="button" aria-label="Ouvir como se fala Nóor"><span class="wave"><i></i><i></i><i></i><i></i></span>NÓOR · SE FALA <em>NUR</em> · LUZ</button>
+    <button class="say" type="button" aria-label="Ouvir como se fala Noor"><span class="wave"><i></i><i></i><i></i><i></i></span>NOOR · SE FALA <em>NUR</em> · LUZ</button>
     <h1>Toda criação começa com uma luz.</h1>
     <p class="hint"><i></i>Passe o dedo para acender</p>
   </div>
 </section>
 
 <section class="chap ed" id="editorial" data-code="EDITORIAL">
-  <div class="intro"><span class="eye">Editorial · Travessia</span><h2>Folheie a coleção.</h2><p>Arraste para o lado ou toque na foto.</p></div>
-  <div class="deck" tabindex="0" aria-roledescription="galeria" aria-label="Editorial em fotos"></div>
+  <div class="intro"><span class="eye">Editorial · coleção Travessia</span><h2>Travessia.</h2><p>Deslize para virar a página. Toque em <b class="lens-ic"></b> para a lente ler cada detalhe.</p></div>
+  <div class="deck" tabindex="0" aria-roledescription="revista" aria-label="Editorial em fotos"></div>
   <div class="deck-ctl"><button type="button" class="dprev" aria-label="Foto anterior">‹</button><span class="dcount">01 / 16</span><button type="button" class="dnext" aria-label="Próxima foto">›</button></div>
-</section>
-
-<section class="chap" id="lente" data-code="A LENTE">
-  <div class="rev">
-    <div class="intro">
-      <span class="eye">A Lente · leitura da peça</span>
-      <h2>A presença está nos detalhes.</h2>
-      <p>A lente lê a peça e revela cada gesto feito à mão. Toque em um alvo para travar a leitura.</p>
-    </div>
-    <div class="stage"><img src="img/brocado.webp" alt="Modelo com corset preto e saia de bordados dourados"></div>
-  </div>
 </section>
 
 <section class="pl" id="primeira-luz" data-code="PRIMEIRA LUZ">
@@ -57,52 +50,47 @@
   <div class="flow"></div>
 </section>
 
-<section class="sim" id="antes-do-sim" data-code="ANTES DO SIM">
-  <div class="pin">
-    <img class="on" src="img/biblioteca.webp" alt="Três mulheres em vestidos de festa numa biblioteca antiga">
+<section class="sim2" id="antes-do-sim" data-code="ANTES DO SIM">
+  <div class="sim-pics">
+    <img class="on" src="img/biblioteca.webp" alt="Três mulheres em vestidos de festa numa biblioteca antiga" loading="lazy">
     <img src="img/prova.webp" alt="Prova do vestido bordado" loading="lazy">
     <img src="img/laco.webp" alt="Amarração nas costas de um corset marfim" loading="lazy">
     <img src="img/paris.webp" alt="Tiara de estrelas com a torre iluminada ao fundo" loading="lazy">
     <img src="img/noiva.webp" alt="Noiva atravessa a rua molhada depois da chuva" loading="lazy">
-    <div class="head"><span class="eye">Antes do Sim · noivas</span><h2>Cinco encontros até o sim.</h2></div>
-    <div class="rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
   </div>
-  <div class="beats">
-    <article class="beat" data-i="0"><div><small class="eye">I · O encontro</small><h3>Primeiro, a conversa.</h3><p>Sobre você, o lugar, a hora do sim. A Amanda escuta antes de desenhar.</p></div></article>
-    <article class="beat" data-i="1"><div><small class="eye">II · A primeira prova</small><h3>O vestido encontra o corpo.</h3><p>Cada ajuste é marcado à mão, no manequim e em você.</p></div></article>
-    <article class="beat" data-i="2"><div><small class="eye">III · O laço</small><h3>Os detalhes que só você vai sentir.</h3><p>Amarrações, forros e acabamentos pensados para o dia inteiro.</p></div></article>
-    <article class="beat" data-i="3"><div><small class="eye">IV · A véspera</small><h3>Vestido e beleza, juntos.</h3><p>Na última prova, maquiagem e cabelo encontram o vestido no ateliê.</p></div></article>
-    <article class="beat" data-i="4"><div><small class="eye">V · O sim</small><h3>Vestir com a Amanda.</h3><p>No dia, a equipe cuida do fechamento e da cauda. A própria Amanda pode vestir você, onde estiver.</p></div></article>
-  </div>
+  <div class="sim-head"><span class="eye">Antes do Sim · noivas</span><h2>Cinco encontros até o sim.</h2></div>
+  <div class="sim-card" aria-live="polite"><small class="eye"></small><h3></h3><p></p></div>
+  <div class="sim-tabs" role="tablist" aria-label="Capítulos"></div>
 </section>
 
 <section class="chap prov" id="provador" data-code="PROVADOR">
-  <div class="intro"><span class="eye">Provador de Luz · inteligência da casa</span><h2>Veja a peça em você.</h2><p>Escolha uma criação e envie uma foto do seu rosto. Se quiser, envie também uma do corpo, para um caimento ainda mais fiel.</p></div>
-  <div class="pv">
-    <div class="pv-pick" role="group" aria-label="Escolha a peça">
-      <button type="button" class="pk" data-p="brocado" aria-pressed="true"><img src="img/brocado.webp" alt=""><span>Preto sobre ouro</span></button>
-      <button type="button" class="pk" data-p="mare" aria-pressed="false"><img src="img/mare.webp" alt=""><span>Maré vermelha</span></button>
-      <button type="button" class="pk" data-p="pedraria" aria-pressed="false"><img src="img/pedraria.webp" alt=""><span>Pedraria</span></button>
+  <div class="intro"><span class="eye">Provador de Luz</span><h2>Veja a peça em você.</h2><p>Escolha a criação, os acessórios e envie a foto do seu rosto. A inteligência da casa veste você sem mudar quem você é.</p></div>
+  <div class="pv2">
+    <div class="pv-step"><div class="pv-h"><span>I</span>A peça</div><div class="rail pv-dress" role="group" aria-label="Escolha a peça"></div></div>
+    <div class="pv-step"><div class="pv-h"><span>II</span>Acessórios<small class="pv-acc-n">opcional</small></div>
+      <div class="pv-tabs" role="tablist"><button type="button" data-tab="Bolsa" aria-selected="true">Bolsas</button><button type="button" data-tab="Bota" aria-selected="false">Botas</button><button type="button" data-tab="Quimono" aria-selected="false">Quimonos</button></div>
+      <div class="rail pv-acc" role="group" aria-label="Escolha os acessórios"></div></div>
+    <div class="pv-step"><div class="pv-h"><span>III</span>Sua foto</div>
+      <div class="pv-up">
+        <label class="slot" data-k="rosto"><input type="file" accept="image/*" hidden><span class="ph">+ Seu rosto</span><img alt="" hidden><i class="scan"></i></label>
+        <label class="slot" data-k="corpo"><input type="file" accept="image/*" hidden><span class="ph">+ Corpo<br><small>opcional</small></span><img alt="" hidden><i class="scan"></i></label>
+        <div class="pv-sum"><small class="eye">Você vai vestir</small><p class="pv-sel"></p><button class="cta pv-go" type="button" disabled>Ver em mim</button></div>
+      </div>
     </div>
-    <div class="pv-up">
-      <label class="slot" data-k="rosto"><input type="file" accept="image/*" hidden><span class="ph">+ Seu rosto</span><img alt="" hidden><i class="scan"></i></label>
-      <label class="slot" data-k="corpo"><input type="file" accept="image/*" hidden><span class="ph">+ Corpo (opcional)</span><img alt="" hidden><i class="scan"></i></label>
-    </div>
-    <button class="cta pv-go" type="button" disabled>Ver em mim</button>
     <div class="pv-out" hidden></div>
     <p class="pv-note">Suas fotos são usadas só para criar esta imagem e não ficam guardadas no site.</p>
   </div>
 </section>
 
 <section class="chap obj" id="objetos" data-code="OBJETOS DE LUZ">
-  <div class="intro"><span class="eye">Objetos de Luz · a loja da casa</span><h2>Para levar a NOOR com você.</h2><p>Objetos assinados pela Amanda, pensados para presentear e para guardar o dia.</p></div>
+  <div class="intro"><span class="eye">Objetos de Luz · a loja da casa</span><h2>Para levar a NOOR com você.</h2><p>Toque numa vitrine para abrir. Cada peça pode ser lida pela lente ou provada em você.</p></div>
   <div class="tiles">
-    <a class="tile" href="#objetos"><img src="img/o-gold-texture.webp" alt="" loading="lazy"><span><small>Couro dourado</small>Bolsas da casa</span></a>
-    <a class="tile" href="#objetos"><img src="img/o-silk-afternoon.webp" alt="" loading="lazy"><span><small>Seda</small>Lenços e echarpes</span></a>
-    <a class="tile" href="#objetos"><img src="img/o-gold-gauze.webp" alt="" loading="lazy"><span><small>Fragrância da casa</small>Velas e difusores</span></a>
-    <a class="tile" href="#objetos"><img src="img/o-wardrobe.webp" alt="" loading="lazy"><span><small>Closet NOOR</small>Acervo para alugar</span></a>
+    <button class="tile" type="button" data-cat="Bolsa"><img src="cat/t/49.webp" alt="" loading="lazy"><span><small>Bordadas à mão</small>Bolsas da casa</span></button>
+    <button class="tile" type="button" data-cat="Bota"><img src="cat/t/65.webp" alt="" loading="lazy"><span><small>Passamanaria</small>Botas</span></button>
+    <button class="tile" type="button" data-cat="Quimono"><img src="cat/t/56.webp" alt="" loading="lazy"><span><small>Seda japonesa</small>Quimonos</span></button>
+    <button class="tile" type="button" data-cat="Acervo"><img src="cat/t/6.webp" alt="" loading="lazy"><span><small>Para alugar</small>Acervo da casa</span></button>
   </div>
-  <p class="soon">Coleção em criação</p>
+  <div class="vitrine" hidden></div>
 </section>
 
 <section class="casa" id="a-casa" data-code="A CASA">
@@ -110,29 +98,30 @@
   <div class="copy">
     <span class="eye">A Casa</span>
     <h2>Uma ideia de luz.</h2>
-    <p>Aos quinze anos, em Maringá, Amanda já tinha sua própria grife de crochê. Nóor quer dizer luz, e é isso que ela leva a quem veste suas criações.</p>
+    <p>Aos quinze anos, em Maringá, Amanda já tinha sua própria grife de crochê. Noor quer dizer luz, e é isso que ela leva a quem veste suas criações.</p>
     <div class="press"><span>Na imprensa</span><b>¡HOLA!</b><b>Central da Noiva</b></div>
   </div>
 </section>
 
 <section class="rotas" id="rotas" data-code="ROTAS DE LUZ">
-  <div class="stars" aria-hidden="true"></div>
-  <div id="globe" data-tex="img/terra.jpg" role="img" aria-label="Rotas de luz saindo de São Paulo"></div>
-  <div class="head"><span class="eye">Rotas de Luz</span><h2>Para onde a luz viaja.</h2><p>O caminho de cada criação até o seu destino.</p></div>
-  <div class="tag" aria-hidden="true"><small></small><b></b><span></span></div>
-  <div class="views" role="group" aria-label="Forma de ver"><button type="button" data-view="globe" aria-pressed="true">Globo</button><button type="button" data-view="plane" aria-pressed="false">Holograma</button></div>
+  <div id="globe" data-tex="img/terra.jpg" role="img" aria-label="Rotas de luz saindo de São Paulo para o mundo"></div>
+  <div class="head"><span class="eye">Rotas de Luz</span><h2>Para onde a luz viaja.</h2><p>De São Paulo para quem veste NOOR.</p></div>
+  <div class="tags" aria-hidden="true"></div>
+  <div class="views" role="group" aria-label="Forma de ver"><button type="button" data-view="plane" aria-pressed="true">Holograma</button><button type="button" data-view="globe" aria-pressed="false">Globo</button></div>
 </section>
 
 <section class="close" aria-label="Encerramento" data-code="ATÉ BREVE">
   <div class="cpic"><img src="img/fachada.webp" alt="" loading="lazy"></div>
   <div class="c">
-    <p class="sign" aria-label="Amanda Freitas"><span>Amanda Freitas</span></p>
+    <svg class="sigsvg" viewBox="0 0 900 170" role="img" aria-label="Amanda Freitas"><text x="450" y="118" text-anchor="middle">Amanda Freitas</text></svg>
     <p class="addr">Visitas com hora marcada<br>Rua Inglaterra, 88 · Jardim Europa · São Paulo<br><a href="https://www.instagram.com/noor.atelier/" target="_blank" rel="noopener">@noor.atelier</a></p>
   </div>
 </section>
-<p class="ribbon">Proposta visual para NOOR Atelier · demonstração</p>
+
+<div class="lv" role="dialog" aria-label="Lente" hidden><button class="lv-x" type="button" aria-label="Fechar a lente">×</button><div class="lv-wrap"></div><p class="lv-msg" aria-live="polite"></p></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lens-data.js"></script>
 <script src="hud.js"></script>
 <script src="concierge.js"></script>
 <script src="main.js"></script>

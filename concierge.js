@@ -8,7 +8,17 @@ const WK=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],wk=[
 const ADDR='Rua Inglaterra, 88, Jardim Europa, São Paulo';
 let tts=null,dict=null,sample=null,voiceOn=false,speaking=false;
 if(window.claude&&claude.use){claude.use('sample').then(s=>sample=s).catch(()=>{});claude.use('tts').then(t=>{tts=t;if(t){t.onState(({state})=>{speaking=state==='speaking'});document.body.classList.add('has-tts')}}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;if(d){document.body.classList.add('has-mic');attachDict()}}).catch(()=>{})}
-function say(text,opt){if(tts){tts.speak(text,Object.assign({voice:'airy',language:'pt-BR'},opt||{})).catch(()=>{});return true}
+const LIVEC=/^https?:$/.test(location.protocol)&&!/(claude|claudeusercontent|anthropic)\./.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname);
+const player=new Audio();player.preload='auto';player.onplay=()=>speaking=true;player.onended=player.onpause=()=>speaking=false;
+const SILENT=(()=>{const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
+let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;try{player.src=SILENT;player.play().catch(()=>{})}catch(e){}}
+addEventListener('pointerdown',unlock,{once:true});
+if(LIVEC)setTimeout(()=>{fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:'Nur.'})}).then(r=>r.json()).then(d=>{if(d.audio)vozCache.set('Nur.',d.audio)}).catch(()=>{})},2500);
+const vozCache=new Map();
+async function vozServidor(text){let url=vozCache.get(text);if(!url){const r=await fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:text})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.audio)throw new Error(d.erro||'voz');url=d.audio;vozCache.set(text,url)}player.src=url;await player.play()}
+function say(text,opt){opt=opt||{};
+ if(LIVEC){vozServidor(text).catch(()=>{if(tts)tts.speak(text,{voice:'airy',language:'pt-BR'}).catch(()=>{})});return true}
+ if(tts){tts.speak(text,{voice:'airy',language:'pt-BR'}).catch(()=>{});return true}
  return false}
 window.NoorSay=say;
 
@@ -49,24 +59,27 @@ window.NoorAgenda=open;
 
 /* ---------- ESFERA (estilo visor) ---------- */
 document.body.insertAdjacentHTML('beforeend',`<button class="orb" type="button" aria-label="Abrir o concierge NOOR" aria-expanded="false"><span class="lbl">CONCIERGE NOOR</span><canvas width="176" height="176"></canvas></button>
-<section class="cg" role="dialog" aria-label="Concierge NOOR"><div class="cg-h"><canvas class="mini" width="72" height="72"></canvas><div><b>Concierge NOOR</b><small>inteligência da casa</small></div><button class="vo" type="button" aria-label="Ligar a voz" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="cx" type="button" aria-label="Fechar">×</button></div><div class="cg-m" aria-live="polite"></div><div class="cg-s"></div><form class="cg-f"><input placeholder="Pergunte sobre a NOOR" aria-label="Sua pergunta" maxlength="300"><button class="mic" type="button" aria-label="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="snd" type="submit" aria-label="Enviar"><svg viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="#1a130a" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></section>`);
+<section class="cg" role="dialog" aria-label="Concierge NOOR"><div class="cg-h"><canvas class="mini" width="72" height="72"></canvas><div><b>Concierge NOOR</b></div><button class="vo" type="button" aria-label="Ligar a voz" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="cx" type="button" aria-label="Fechar">×</button></div><div class="cg-m" aria-live="polite"></div><div class="cg-s"></div><form class="cg-f"><input placeholder="Pergunte sobre a NOOR" aria-label="Sua pergunta" maxlength="300"><button class="mic" type="button" aria-label="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="snd" type="submit" aria-label="Enviar"><svg viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="#1a130a" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></section>`);
 const orb=$('.orb'),cg=$('.cg'),M=$('.cg-m',cg),SG=$('.cg-s',cg),form=$('.cg-f',cg),inp=$('input',form);
-function drawOrb(c,small){const x=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,cy=H/2,R=W*.2;let a=0;
- (function loop(t){requestAnimationFrame(loop);if(document.hidden)return;x.clearRect(0,0,W,H);const amp=speaking?1:.35,tt=t/1000;
-  // ondas de som ao redor
-  const n=small?24:48;for(let i=0;i<n;i++){const ang=i/n*Math.PI*2,v=(Math.sin(tt*3.1+i*.7)+Math.sin(tt*5.3+i*1.9)+2)/4,l=W*(.035+.09*v*amp);const r0=R*1.45;x.strokeStyle=`rgba(255,226,166,${.35+.5*v})`;x.lineWidth=small?1:1.4;x.beginPath();x.moveTo(cx+Math.cos(ang)*r0,cy+Math.sin(ang)*r0);x.lineTo(cx+Math.cos(ang)*(r0+l),cy+Math.sin(ang)*(r0+l));x.stroke()}
-  // anéis girando em sentidos opostos
-  x.lineWidth=small?1:1.3;x.strokeStyle='rgba(255,226,166,.9)';x.shadowColor='#ffe2a6';x.shadowBlur=small?4:8;
-  for(let k=0;k<3;k++){x.beginPath();x.arc(cx,cy,R*1.25,tt*1.4+k*2.094,tt*1.4+k*2.094+1.3);x.stroke()}
-  x.strokeStyle='rgba(255,226,166,.55)';for(let k=0;k<4;k++){x.beginPath();x.arc(cx,cy,R*1.08,-tt*2.2+k*1.571,-tt*2.2+k*1.571+.9);x.stroke()}
-  // núcleo
-  x.shadowBlur=small?10:22;const g=x.createRadialGradient(cx-R*.3,cy-R*.35,0,cx,cy,R);g.addColorStop(0,'#fff8e6');g.addColorStop(.3,'#ffd98f');g.addColorStop(.75,'#9a6c2c');g.addColorStop(1,'#20160a');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*(.92+.06*Math.sin(tt*2.4)*amp),0,7);x.fill();x.shadowBlur=0})(0)}
+function drawOrb(c,small){const x=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,cy=H/2,R=W*(small?.3:.22);
+ const n=small?26:52,P=[];for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*2.399963;P.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+ (function loop(t){requestAnimationFrame(loop);if(document.hidden)return;x.clearRect(0,0,W,H);const tt=t/1000,amp=speaking?1:.35,ay=tt*.5,ax=.35+Math.sin(tt*.3)*.15;
+  const ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);
+  const Q=P.map(([px,py,pz])=>{let X=px*ca+pz*sa,Z=-px*sa+pz*ca,Y=py*cb-Z*sb;Z=py*sb+Z*cb;const k=1+(speaking?.06*Math.sin(tt*9+px*4):0);return[cx+X*R*k,cy+Y*R*k,Z]});
+  // conexões
+  x.lineWidth=small?.6:.8;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=P[i],b=P[j],d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<(small?.55:.3)){const z=(Q[i][2]+Q[j][2])/2,al=(.15+.55*(z+1)/2)*(1-d/(small?.55:.3));x.strokeStyle=`rgba(255,226,166,${al.toFixed(3)})`;x.beginPath();x.moveTo(Q[i][0],Q[i][1]);x.lineTo(Q[j][0],Q[j][1]);x.stroke()}}
+  // pulsos de luz viajando entre os nós
+  x.shadowColor='#ffe2a6';x.shadowBlur=small?4:8;
+  Q.forEach((q,i)=>{const z=(q[2]+1)/2,fl=.5+.5*Math.sin(tt*3+i*1.7);x.fillStyle=`rgba(255,240,205,${(.35+.65*z*fl).toFixed(3)})`;x.beginPath();x.arc(q[0],q[1],(small?.9:1.3)+z*(small?.8:1.4),0,7);x.fill()});
+  // ondas de som ao redor e anéis
+  x.shadowBlur=0;const m=small?20:44,r0=R*1.42;for(let i=0;i<m;i++){const ang=i/m*Math.PI*2,v=(Math.sin(tt*3.1+i*.7)+Math.sin(tt*5.3+i*1.9)+2)/4,l=W*(.025+.07*v*amp);x.strokeStyle=`rgba(255,226,166,${(.25+.5*v).toFixed(3)})`;x.lineWidth=small?.8:1.2;x.beginPath();x.moveTo(cx+Math.cos(ang)*r0,cy+Math.sin(ang)*r0);x.lineTo(cx+Math.cos(ang)*(r0+l),cy+Math.sin(ang)*(r0+l));x.stroke()}
+  x.strokeStyle='rgba(255,226,166,.75)';x.lineWidth=small?.8:1.1;x.shadowBlur=small?3:6;for(let k=0;k<3;k++){x.beginPath();x.arc(cx,cy,R*1.25,tt*1.2+k*2.094,tt*1.2+k*2.094+1.1);x.stroke()}x.shadowBlur=0})(0)}
 drawOrb($('canvas',orb),false);drawOrb($('.mini',cg),true);
 
 /* ---------- CONVERSA ---------- */
-const CTX=`Você é o Concierge NOOR, a inteligência do site da NOOR Atelier. Responda em português do Brasil, com elegância e calor, em no máximo três frases curtas. Nunca use hífens.
+const CTX=`Você é a concierge da NOOR Atelier, uma mulher elegante; fale sempre no feminino. Responda em português do Brasil, com elegância e calor, em no máximo três frases curtas. Nunca use hífens.
 Fatos que você pode usar (não invente nada além disso):
-NOOR Atelier é a casa de criações de Amanda Freitas. Ateliê na Rua Inglaterra, 88, Jardim Europa, São Paulo, com visitas com hora marcada. Nóor se pronuncia "Nur" e significa luz.
+NOOR Atelier é a casa de criações de Amanda Freitas. Ateliê na Rua Inglaterra, 88, Jardim Europa, São Paulo, com visitas com hora marcada. Noor se pronuncia "Nur" e significa luz.
 Cria peças sob medida para casamentos, celebrações e eventos especiais. O processo começa com uma conversa, segue com o desenho e as provas no ateliê.
 Noivas: na última prova é possível reunir vestido e maquiagem no ateliê; no dia do casamento a equipe pode acompanhar o fechamento e a cauda, e Amanda pode vestir a noiva conforme a agenda e o deslocamento.
 A casa tem um acervo de peças para alugar: corsets bordados, vestidos de malha de cristais, vestidos de seda, kimonos japoneses, bolsas indianas douradas e prateadas.
@@ -79,12 +92,12 @@ const LOCAL=[
  [/onde|endere|fica|chegar|localiza/i,'O ateliê fica na Rua Inglaterra, 88, no Jardim Europa, em São Paulo. As visitas são com hora marcada, e no dia enviamos o caminho pelo Waze ou Uber. [[AGENDA]]','onde'],
  [/noiva|casamento|casar/i,'Para noivas, a NOOR acompanha tudo, da primeira conversa à última prova com a maquiagem. No grande dia a equipe pode estar com você, e a própria Amanda pode vestir a noiva. [[AGENDA]]','noiva'],
  [/alug|acervo/i,'O acervo da casa tem corsets bordados, vestidos de malha de cristais, sedas, kimonos e bolsas indianas. Você pode conhecer as peças numa visita. [[AGENDA]]','acervo'],
- [/pronunc|fala|nome|significa|n[oó]or/i,'Nóor se pronuncia "Nur" e quer dizer luz. É essa luz que a Amanda quer levar a quem veste suas criações.','nome'],
+ [/pronunc|fala|nome|significa|n[oó]or/i,'Noor se pronuncia "Nur" e quer dizer luz. É essa luz que a Amanda quer levar a quem veste suas criações.','nome'],
  [/amanda|quem|hist[oó]ria/i,'Amanda Freitas começou em Maringá e, aos quinze anos, já tinha sua própria grife de crochê. Hoje assina cada criação da NOOR.','amanda'],
  [/sob medida|criar|cria[cç][aã]o|funciona|processo/i,'Tudo começa com uma conversa sobre o seu momento. Depois vêm o desenho e as provas no ateliê, até a peça ser só sua. [[AGENDA]]','sob'],
  [/agend|visita|marcar|reserv|hor[aá]rio/i,'Com prazer. Escolha o dia e o horário da sua visita. [[AGENDA]]','agenda']
 ];
-const NEXT={inicio:['Como funciona o sob medida?','Vocês vestem noivas?','Como se pronuncia Nóor?','Onde fica o ateliê?'],sob:['Quanto tempo leva?','Quantas provas são?','Quero reservar uma visita'],noiva:['A Amanda me veste no dia?','Posso provar com a maquiagem?','Quero reservar uma visita'],acervo:['Que peças tem no acervo?','Como funciona o aluguel?','Quero reservar uma visita'],onde:['Como chego lá?','Quero reservar uma visita','Quem é a Amanda?'],nome:['Quem é a Amanda?','Como funciona o sob medida?','Vocês vestem noivas?'],amanda:['O que significa Nóor?','Vocês vestem noivas?','Quero reservar uma visita'],preco:['Como funciona o sob medida?','Quero reservar uma visita','Onde fica o ateliê?'],prazo:['Como funciona o sob medida?','Quero reservar uma visita'],agenda:['Onde fica o ateliê?','Vocês vestem noivas?'],outro:['Como funciona o sob medida?','Vocês vestem noivas?','Quero reservar uma visita']};
+const NEXT={inicio:['Como funciona o sob medida?','Vocês vestem noivas?','Como se pronuncia Noor?','Onde fica o ateliê?'],sob:['Quanto tempo leva?','Quantas provas são?','Quero reservar uma visita'],noiva:['A Amanda me veste no dia?','Posso provar com a maquiagem?','Quero reservar uma visita'],acervo:['Que peças tem no acervo?','Como funciona o aluguel?','Quero reservar uma visita'],onde:['Como chego lá?','Quero reservar uma visita','Quem é a Amanda?'],nome:['Quem é a Amanda?','Como funciona o sob medida?','Vocês vestem noivas?'],amanda:['O que significa Noor?','Vocês vestem noivas?','Quero reservar uma visita'],preco:['Como funciona o sob medida?','Quero reservar uma visita','Onde fica o ateliê?'],prazo:['Como funciona o sob medida?','Quero reservar uma visita'],agenda:['Onde fica o ateliê?','Vocês vestem noivas?'],outro:['Como funciona o sob medida?','Vocês vestem noivas?','Quero reservar uma visita']};
 let hist=[],busy=false;
 function chips(key){SG.innerHTML=(NEXT[key]||NEXT.outro).map(s=>`<button type="button">${esc(s)}</button>`).join('');SG.querySelectorAll('button').forEach(b=>b.onclick=()=>/reservar uma visita/i.test(b.textContent)?(add('me',b.textContent),open(null)):ask(b.textContent))}
 function topic(q){const h=LOCAL.find(([re])=>re.test(q));return h?h[2]:'outro'}
@@ -95,10 +108,12 @@ async function ask(q){
  if(busy||!q)return;busy=true;SG.innerHTML='';add('me',q);hist.push({role:'user',content:q});
  const dots=document.createElement('div');dots.className='dots';dots.innerHTML='<i></i><i></i><i></i>';M.appendChild(dots);M.scrollTop=M.scrollHeight;
  let ans='';
- if(sample){try{const r=await sample([{role:'user',content:CTX+'\n\nConversa até agora:\n'+hist.slice(-6).map(m=>(m.role==='user'?'Cliente: ':'Concierge: ')+m.content).join('\n')+'\n\nResponda à última mensagem da cliente.'}],{modelTier:'quick',cache:false});ans=(r&&r.text||'').trim()}catch(e){ans=''}}
+ if(LIVEC){try{const r=await fetch('/api/concierge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({historico:hist.slice(-8)})});const d=await r.json().catch(()=>({}));if(r.ok&&d.resposta)ans=String(d.resposta)}catch(e){}}
+ if(!ans&&sample){try{const r=await sample([{role:'user',content:CTX+'\n\nConversa até agora:\n'+hist.slice(-6).map(m=>(m.role==='user'?'Cliente: ':'Concierge: ')+m.content).join('\n')+'\n\nResponda à última mensagem da cliente.'}],{modelTier:'quick',cache:false});ans=(r&&r.text||'').trim()}catch(e){ans=''}}
  if(!ans){await new Promise(r=>setTimeout(r,800));const hit=LOCAL.find(([re])=>re.test(q));ans=hit?hit[1]:'Posso te contar sobre as criações sob medida, as noivas, o acervo e a história da Amanda, ou reservar sua visita ao ateliê. [[AGENDA]]'}
  dots.remove();hist.push({role:'assistant',content:ans});add('ai',ans,topic(q));busy=false}
-function hello(){if(M.childElementCount)return;add('ai','Olá. Sou o concierge da NOOR. Pergunte o que quiser sobre a casa, ou toque numa sugestão.','inicio')}
+function saud(){const h=new Date().getHours();return h>=12&&h<18?'Boa tarde':h>=18?'Boa noite':'Bom dia'}
+function hello(){if(M.childElementCount)return;add('ai',saud()+'. Eu sou a concierge da NOOR. Posso te contar sobre as criações, as noivas, o acervo ou reservar a sua visita.','inicio')}
 function toggle(o){cg.classList.toggle('on',o);orb.setAttribute('aria-expanded',String(o));document.body.classList.toggle('cg-open',o);if(o){hello();setTimeout(()=>{if(matchMedia('(min-width:700px)').matches)inp.focus()},350)}else if(tts)tts.stop()}
 orb.onclick=()=>toggle(!cg.classList.contains('on'));$('.cx',cg).onclick=()=>toggle(false);
 const vo=$('.vo',cg);vo.onclick=()=>{voiceOn=!voiceOn;vo.setAttribute('aria-pressed',String(voiceOn));vo.setAttribute('aria-label',voiceOn?'Desligar a voz':'Ligar a voz');if(voiceOn){const last=[...M.querySelectorAll('.msg.ai')].pop();if(last)say(last.firstChild?last.firstChild.textContent:last.textContent)}else{if(tts)tts.stop()}};

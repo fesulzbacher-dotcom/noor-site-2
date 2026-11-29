@@ -32,3 +32,11 @@ COMO FUNCIONA
 - Limite de segurança: 6 imagens a cada 10 minutos por visitante, para ninguém gastar seu crédito.
 - Para trocar o modelo de IA, crie a variável FAL_MODEL na Vercel (padrão: fal-ai/nano-banana/edit).
 - Para acrescentar peças, coloque a foto em /pecas e inclua o nome em api/provador.js e no index.html.
+
+FUNÇÕES DO SERVIDOR (todas usam a mesma chave FAL_KEY)
+- /api/provador  gera a imagem da cliente com a peça e os acessórios (fal-ai/nano-banana/edit)
+- /api/lente     a inteligência olha qualquer foto do acervo e marca os detalhes (openrouter/router, gemini 2.5 flash)
+- /api/concierge respostas da concierge com inteligência de verdade
+- /api/voz       voz feminina em português (fal-ai/kokoro/brazilian-portuguese, voz pf_dora)
+Se aparecer "a chave não chegou ao servidor": confira em Settings > Environment Variables se o nome é FAL_KEY
+e se Production está marcado, depois faça Redeploy. Variáveis novas só valem para deploys feitos depois delas.
