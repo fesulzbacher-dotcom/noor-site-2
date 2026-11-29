@@ -120,6 +120,15 @@ export async function voz(texto) {
       } catch (e) { falhas.push(e.message); if (e.status === 401 || e.status === 403) break; }
     }
   }
+  // reserva sem chave: vozes femininas da OpenAI servidas pela Pollinations
+  for (const voice of ['shimmer', 'nova']) {
+    try {
+      const r = await fetch(`https://text.pollinations.ai/${encodeURIComponent('Leia exatamente este texto, em português do Brasil, com voz calma e elegante: ' + texto)}?model=openai-audio&voice=${voice}`);
+      const ct = r.headers.get('content-type') || '';
+      if (r.ok && /audio/.test(ct)) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 2000) return { audio: `data:${ct.split(';')[0]};base64,${b.toString('base64')}` }; }
+      falhas.push('pollinations ' + voice + ' ' + r.status);
+    } catch (e) { falhas.push('pollinations: ' + e.message); }
+  }
   if (falKey()) {
     try {
       const r = await fetch(`https://fal.run/${process.env.VOZ_MODELO || 'fal-ai/kokoro/brazilian-portuguese'}`, {

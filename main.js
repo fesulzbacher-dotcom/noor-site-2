@@ -128,6 +128,19 @@ let CAT=[];const catReady=fetch('cat/acervo.json').then(r=>r.json()).then(d=>{CA
 const ACC_TYPES=['Bolsa','Bota','Quimono'];
 
 /* ================= PROVADOR ================= */
+
+// provador gratuito: modelos abertos de prova virtual (Hugging Face), rodando a partir do aparelho da cliente
+async function provadorLivre(){
+ const foto=got.corpo||got.rosto;if(!foto)throw new Error('sem foto');
+ const urlPeca=piece.startsWith('ed:')?location.origin+'/pecas/'+piece.slice(3)+'.jpg':location.origin+'/cat/f/'+piece.slice(4)+'.jpg';
+ const {Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
+ const pessoa=await (await fetch(foto)).blob(),roupa=await (await fetch(urlPeca)).blob(),nome=nameOf(piece)||'vestido de alta costura';
+ const tenta=[
+  async()=>{const c=await Client.connect('yisol/IDM-VTON');const r=await c.predict('/tryon',{dict:{background:handle_file(pessoa),layers:[],composite:null},garm_img:handle_file(roupa),garment_des:nome,is_checked:true,is_checked_crop:false,denoise_steps:30,seed:42});return r.data[0]},
+  async()=>{const c=await Client.connect('Kwai-Kolors/Kolors-Virtual-Try-On');const r=await c.predict('/tryon',{person_img:handle_file(pessoa),garment_img:handle_file(roupa),seed:0,randomize_seed:true});return r.data[0]}
+ ];
+ for(const f of tenta){try{const o=await f();const u=o&&(o.url||o.path||(typeof o==='string'?o:''));if(u)return u}catch(e){console.warn('provador livre',e)}}
+ throw new Error('provador indisponível')}
 const pv=$('.pv2'),got={};let piece=null;const accSel=new Set();
 const EDP=[['ed:brocado','img/brocado.webp','Preto sobre ouro'],['ed:mare','img/mare.webp','Maré vermelha'],['ed:pedraria','img/pedraria.webp','Pedraria']];
 function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const m=1024,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.88))};im.onerror=no;im.src=URL.createObjectURL(file)})}
@@ -155,10 +168,11 @@ $('.pv-go',pv).onclick=async()=>{const go=$('.pv-go',pv),out=$('.pv-out',pv);out
  if(!LIVE){sp2.forEach((s,i)=>setTimeout(()=>s.classList.add('ok'),reduce?0:700*(i+1)));setTimeout(()=>{out.insertAdjacentHTML('beforeend',`<p class="pv-err">Esta é a prévia. No site publicado, a imagem é gerada aqui.</p>`);go.disabled=false},reduce?0:3200);return}
  let i=0;const tick=setInterval(()=>{if(i<sp2.length-1)sp2[i++].classList.add('ok')},2800);
  try{const r=await fetch('/api/provador',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rosto:got.rosto||null,corpo:got.corpo||null,peca:piece,acessorios:[...accSel]})});
-  const d=await r.json().catch(()=>({}));clearInterval(tick);
-  if(!r.ok||!d.imagem)throw new Error(d.erro||'Não foi possível gerar a imagem agora.');
+  let d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.imagem){d={imagem:await provadorLivre()}}
+  clearInterval(tick);
   sp2.forEach(s=>s.classList.add('ok'));
-  const src=String(d.imagem);if(!/^(https:|data:image\/)/.test(src))throw new Error('Resposta inesperada.');
+  const src=String(d.imagem);if(!/^(https:|data:image\/|blob:)/.test(src))throw new Error('Resposta inesperada.');
   const fig=document.createElement('figure');fig.className='pv-res';const img=document.createElement('img');img.alt='Você vestindo a peça escolhida';img.src=src;fig.appendChild(img);
   const cap=document.createElement('figcaption');cap.innerHTML='<b>Assim fica em você.</b><span>A Amanda ajusta tudo sob medida na prova.</span>';fig.appendChild(cap);
   const btn=document.createElement('button');btn.type='button';btn.className='cta';btn.textContent='Reservar minha prova';btn.onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);

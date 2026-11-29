@@ -23,12 +23,12 @@ let vozSis=null;const PREF=[/luciana/i,/francisca/i,/fernanda/i,/vit[oó]ria/i,/
 function escolhe(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));const pool=br.length?br:vs.filter(v=>/^pt/i.test(v.lang));
  for(const re of PREF){const v=pool.find(v=>re.test(v.name)&&/enhanced|aprimorad|premium|natural/i.test(v.name))||pool.find(v=>re.test(v.name));if(v)return vozSis=v}vozSis=pool[0]||null}
 if(window.speechSynthesis){escolhe();speechSynthesis.onvoiceschanged=escolhe}
-function falaSis(text){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(FALADO(text));u.lang='pt-BR';if(vozSis)u.voice=vozSis;u.rate=.94;u.pitch=1.02;u.onstart=()=>speaking=true;u.onend=()=>speaking=false;speechSynthesis.speak(u)}catch(e){}}
+function falaSis(text){return; if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(FALADO(text));u.lang='pt-BR';if(vozSis)u.voice=vozSis;u.rate=.94;u.pitch=1.02;u.onstart=()=>speaking=true;u.onend=()=>speaking=false;speechSynthesis.speak(u)}catch(e){}}
 addEventListener('pointerdown',()=>{try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}},{once:true});
 if(LIVEC)setTimeout(()=>{pedeVoz('Nur.');pedeVoz(saudacao())},1800);
 function saudacao(){const h=new Date().getHours();return (h>=12&&h<18?'Boa tarde':h>=18?'Boa noite':'Bom dia')+'. Eu sou a concierge da NOOR. Posso te contar sobre as criações, as noivas, o acervo ou reservar a sua visita.'}
 function say(text,opt){opt=opt||{};
- if(LIVEC){let pronto=false;const tm=setTimeout(()=>{if(!pronto){pronto=true;falaSis(text)}},opt.nome?900:6000);
+ if(LIVEC){let pronto=false;const tm=setTimeout(()=>{pronto=true},20000);
   pedeVoz(text).then(url=>{if(pronto)return;pronto=true;clearTimeout(tm);if(window.speechSynthesis)speechSynthesis.cancel();player.src=url;player.play().catch(()=>falaSis(text))}).catch(()=>{if(!pronto){pronto=true;clearTimeout(tm);falaSis(text)}});return true}
  if(tts){tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{});return true}
  falaSis(text);return true}
