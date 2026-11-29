@@ -1,0 +1,54 @@
+/* NOOR · HUD estilo visor: alvos, réguas, mira e painéis translúcidos */
+.hud{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:var(--sans,Jost,sans-serif)}
+.hud svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hud .g{stroke:#fff0cc;fill:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.95)) drop-shadow(0 0 2px #ffe2a6) drop-shadow(0 0 8px rgba(255,214,140,.6))}
+.hud .gf{fill:#fff0cc;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 4px #ffe2a6)}
+.hud .dim{stroke:#ffe9c4;opacity:.55;fill:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+.hud .txt{fill:#fff3d6;paint-order:stroke;stroke:rgba(0,0,0,.85);stroke-width:3px;font:500 9px var(--sans,Jost,sans-serif);letter-spacing:.18em}
+.hud .spin{transform-box:fill-box;transform-origin:center;animation:hspin 9s linear infinite}
+.hud .spinr{transform-box:fill-box;transform-origin:center;animation:hspin 4.5s linear infinite reverse}
+@keyframes hspin{to{transform:rotate(360deg)}}
+.hud .flick{animation:hflick 3.6s infinite steps(1)}
+@keyframes hflick{0%,100%{opacity:1}7%{opacity:.3}8%{opacity:1}44%{opacity:.8}45%{opacity:.2}47%{opacity:1}70%{opacity:.55}71%{opacity:1}}
+.hud .tg{opacity:0;transition:opacity .5s}
+.hud .tg.on{opacity:1}
+.hud .tg .ping{transform-box:fill-box;transform-origin:center;animation:hping 2.6s ease-out infinite}
+@keyframes hping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.hud .lock{transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0;transform:scale(2.4)}
+.hud .tg.act .lock{opacity:1;transform:scale(1)}
+.hud .tg.act .r1{stroke-width:1.6}
+.hud .cross{transition:opacity .4s}
+.hud .call{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);transition:stroke-dashoffset .6s ease}
+.hud .call.draw{stroke-dashoffset:0}
+.hud .scan{opacity:0}
+.hud.boot .scan{animation:hscan 2.4s ease-in-out 1}
+@keyframes hscan{0%{transform:translateY(-4%);opacity:1}92%{opacity:1}100%{transform:translateY(100%);opacity:0}}
+.hud .chip{position:absolute;padding:7px 11px;font:500 9.5px/1.45 var(--sans,Jost,sans-serif);letter-spacing:.22em;color:#ffe9bd;background:rgba(8,7,6,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-left:1px solid #ffe2a6;text-transform:uppercase}
+.hud .chip.tl{top:16px;left:16px}.hud .chip.tr{top:16px;right:16px;border-left:0;border-right:1px solid #ffe2a6;text-align:right}
+.hud .chip b{font-weight:500;color:#fff}
+.hud .bar{position:absolute;left:16px;bottom:18px;width:120px;font:500 9px var(--sans,Jost,sans-serif);letter-spacing:.22em;color:#ffe9bd;text-shadow:0 0 6px #000}
+.hud .bar i{display:block;height:2px;margin-top:6px;background:rgba(255,226,166,.2);position:relative;overflow:hidden}
+.hud .bar i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:#ffe2a6;box-shadow:0 0 8px #ffe2a6;transition:width .4s}
+.hp{position:absolute;z-index:3;width:min(47%,260px);padding:12px 14px 14px;color:#fff6e4;pointer-events:auto;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s;background:linear-gradient(135deg,rgba(16,12,8,.62),rgba(16,12,8,.4));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.hp.on{opacity:1;transform:none}
+.hp::before{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,226,166,.55);clip-path:inherit}
+.hp-top{display:flex;align-items:center;gap:8px;font:500 9px/1 var(--sans,Jost,sans-serif);letter-spacing:.22em;color:#ffe2a6}
+.hp-top i{display:inline-block;width:5px;height:5px;background:#ffe2a6;box-shadow:0 0 6px #ffe2a6;animation:hflick 2.2s infinite steps(1)}
+.hp-top i:nth-child(2){animation-delay:.4s}.hp-top i:nth-child(3){animation-delay:.9s}
+.hp-top .sp{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,226,166,.6),transparent)}
+.hp strong{display:block;margin-top:9px;font:600 21px/1.12 var(--serif,"Cormorant Garamond",serif);font-style:italic}
+.hp p{margin-top:6px;font:400 13.5px/1.5 var(--sans,Jost,sans-serif);min-height:3em}
+.hp p::after{content:"▍";color:#ffe2a6;animation:hflick 1s infinite steps(1);margin-left:1px}
+.hp p.done::after{content:""}
+.hp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.hp-tags span{font:500 8.5px/1 var(--sans,Jost,sans-serif);letter-spacing:.18em;padding:5px 7px;border:1px solid rgba(255,226,166,.45);color:#ffe9bd}
+.hp a{display:inline-block;margin-top:9px;font:500 10px var(--sans,Jost,sans-serif);letter-spacing:.2em;color:#ffe2a6;text-decoration:none;border-bottom:1px solid rgba(255,226,166,.5)}
+.hspot{position:absolute;z-index:4;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:0;background:transparent;cursor:pointer;pointer-events:auto}
+.hspot:focus-visible{outline:1px solid #ffe2a6;outline-offset:2px}
+.hoff{position:absolute;z-index:5;right:14px;bottom:12px;pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,226,166,.5);background:rgba(8,7,6,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer;display:grid;place-items:center}
+.hoff svg{position:static;width:18px;height:18px}
+.stage.hud-off .hud,.stage.hud-off .hp,.stage.hud-off .hspot{opacity:0!important;pointer-events:none!important}
+@media(max-width:520px){.hp{width:54%;padding:10px 11px 12px}.hp strong{font-size:19px}.hp p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.hud *{animation:none!important}}
+.stage>img{transition:filter .8s}.stage.hud-live>img{filter:brightness(.74) contrast(1.08) saturate(.95)}.stage.hud-live::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 70% at 50% 50%,transparent 40%,rgba(0,0,0,.45))}.stage.hud-off>img{filter:none}.stage.hud-off::after{opacity:0}
+.hud .bar{text-shadow:0 0 4px #000,0 0 8px #000}

@@ -1,0 +1,34 @@
+NOOR ATELIER · SITE COM PROVADOR DE LUZ
+Pronto para publicar na Vercel. Faça no computador: leva uns 15 minutos.
+
+1. CHAVE DA IA DE IMAGEM (fal.ai)
+   a. Entre em fal.ai e crie a conta (pode entrar com o Google).
+   b. Em Billing, adicione crédito. Cada imagem do provador custa cerca de US$ 0,04.
+   c. Em Keys, crie uma chave nova e copie. Não mande essa chave para ninguém.
+
+2. GUARDAR O SITE NO GITHUB
+   a. Entre em github.com e crie a conta.
+   b. Clique em New repository, dê o nome noor-site, marque Private e crie.
+   c. Clique em "uploading an existing file", arraste TODO o conteúdo desta pasta
+      (index.html, as pastas api, img, pecas, revisao e os demais arquivos) e clique em Commit changes.
+
+3. PUBLICAR NA VERCEL
+   a. Entre em vercel.com com a conta do GitHub.
+   b. Add New > Project > escolha noor-site > Import.
+   c. Abra Environment Variables e crie:
+        Name:  FAL_KEY
+        Value: (cole a chave do fal.ai)
+   d. Clique em Deploy. Em um minuto a Vercel mostra o link do site.
+
+4. TESTAR
+   Abra o link, vá até Provador, escolha a peça, envie a foto do rosto e toque em Ver em mim.
+   A imagem aparece em uns 10 a 20 segundos.
+
+COMO FUNCIONA
+- A página manda a foto para /api/provador, que roda no servidor da Vercel.
+- O servidor usa a chave guardada na Vercel para pedir a imagem ao fal.ai e devolve o resultado.
+- A chave nunca aparece no site. As fotos não são guardadas pelo site, e o fal.ai devolve a imagem
+  sem guardar no histórico (sync_mode).
+- Limite de segurança: 6 imagens a cada 10 minutos por visitante, para ninguém gastar seu crédito.
+- Para trocar o modelo de IA, crie a variável FAL_MODEL na Vercel (padrão: fal-ai/nano-banana/edit).
+- Para acrescentar peças, coloque a foto em /pecas e inclua o nome em api/provador.js e no index.html.
