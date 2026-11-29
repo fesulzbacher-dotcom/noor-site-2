@@ -2,9 +2,11 @@
 /* NOOR · leituras da lente para cada foto do editorial (x e y em % da foto inteira) */
 window.NOOR_ED=[
  ['capa','Coroa de estrelas',[
-  {x:49,y:8,t:'Tiara de estrelas',d:'Estrelas de cristal em raios finos coroam o penteado e acendem com qualquer luz.',tags:['CRISTAL','PEÇA DE CABEÇA']},
-  {x:42,y:45,t:'Olhar delineado',d:'Delineado alongado e pele luminosa, a beleza pensada junto com a peça.',tags:['BELEZA']},
-  {x:47,y:74,t:'Colar de brilhantes',d:'Uma volta de pontos de luz desce até um pingente de pedra vermelha.',tags:['JOIA','RUBI']}]],
+  {x:49,y:9,t:'Tiara de estrelas',d:'Estrelas de cristal em raios finos coroam o penteado e acendem com qualquer luz.',tags:['CRISTAL','PEÇA DE CABEÇA']},
+  {x:39,y:58,t:'Brinco de rubi',d:'Pedra vermelha emoldurada por brilhantes, rente ao lóbulo.',tags:['JOIA','RUBI']},
+  {x:60,y:58,t:'O par do brinco',d:'O mesmo rubi do outro lado, simetria que equilibra a tiara.',tags:['JOIA']},
+  {x:43,y:75,t:'Colar de brilhantes',d:'Uma volta larga de brilhantes contorna o colo como uma gola de luz.',tags:['DIAMANTES']},
+  {x:49,y:87,t:'Pingente de rubi',d:'A gota vermelha no centro do colar, o ponto de cor de todo o look.',tags:['RUBI','PINGENTE']}]],
  ['brocado','Preto sobre ouro',[
   {x:54,y:50,t:'Corset estruturado',d:'Tafetá negro sobre barbatanas internas. Desenha a cintura e sustenta a postura a noite inteira.',tags:['SOB MEDIDA','BARBATANAS']},
   {x:55,y:70,t:'Ponta em V',d:'O corset termina em ponta sobre a saia e alonga a linha do tronco.',tags:['PROPORÇÃO']},
@@ -28,7 +30,7 @@ window.NOOR_ED=[
  ['seda','Seda à luz de vela',[
   {x:55,y:62,t:'Seda azul noite',d:'Slip dress em seda acetinada, decote drapeado e alças finas.',tags:['SEDA']},
   {x:22,y:52,t:'Bracelete de braço',d:'Um aro dourado no alto do braço, gesto de joia antiga.',tags:['OURO']},
-  {x:64,y:40,t:'Trança lateral',d:'Cabelo trançado de lado, para mostrar ombros e colo.',tags:['BELEZA']}]],
+  {x:38,y:36,t:'Alças finas',d:'Alças delicadas que deixam ombros e colo livres.',tags:['SEDA']}]],
  ['laco','O laço',[
   {x:38,y:56,t:'Amarração em X',d:'Cordões cruzados nas costas ajustam o corset ao corpo, ponto a ponto.',tags:['AJUSTE','FEITO À MÃO']},
   {x:55,y:46,t:'Corset de linho marfim',d:'Linho texturizado em marfim, com acabamento desfiado na barra.',tags:['LINHO']},
@@ -39,7 +41,7 @@ window.NOOR_ED=[
   {x:66,y:30,t:'Brinco de esmeralda',d:'Uma gota verde emoldurada em cristais.',tags:['JOIA']}]],
  ['lua','Lua sobre a cidade',[
   {x:78,y:68,t:'Sobretudo longo',d:'Lã de caimento reto até o chão, silhueta limpa contra a cidade.',tags:['ALFAIATARIA']},
-  {x:82,y:33,t:'Coque com presilha',d:'Coque baixo preso por uma presilha de brilho.',tags:['BELEZA']}]],
+  {x:80,y:90,t:'Caimento até o chão',d:'A barra toca o chão e alonga a silhueta inteira.',tags:['LINHA']}]],
  ['cristal','Cristal',[
   {x:36,y:40,t:'Brinco cascata',d:'Brilhantes em gota longa que balançam com o rosto.',tags:['JOIA']},
   {x:71,y:51,t:'Pulseiras de cristal',d:'Várias voltas de cristais empilhadas no pulso.',tags:['CRISTAL']},

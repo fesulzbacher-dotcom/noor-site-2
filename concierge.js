@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WK=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],wk=['dom','seg','ter','qua','qui','sex','sáb'],MO=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const ADDR='Rua Inglaterra, 88, Jardim Europa, São Paulo';
-let tts=null,dict=null,sample=null,voiceOn=false,speaking=false;
+let tts=null,dict=null,sample=null,voiceOn=true,speaking=false;
 if(window.claude&&claude.use){claude.use('sample').then(s=>sample=s).catch(()=>{});claude.use('tts').then(t=>{tts=t;if(t){t.onState(({state})=>{speaking=state==='speaking'});document.body.classList.add('has-tts')}}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;if(d){document.body.classList.add('has-mic');attachDict()}}).catch(()=>{})}
 const LIVEC=/^https?:$/.test(location.protocol)&&!/(claude|claudeusercontent|anthropic)\./.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname);
 const player=new Audio();player.preload='auto';player.onplay=()=>speaking=true;player.onended=player.onpause=()=>speaking=false;
@@ -17,8 +17,8 @@ if(LIVEC)setTimeout(()=>{fetch('/api/voz',{method:'POST',headers:{'Content-Type'
 const vozCache=new Map();
 async function vozServidor(text){let url=vozCache.get(text);if(!url){const r=await fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:text})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.audio)throw new Error(d.erro||'voz');url=d.audio;vozCache.set(text,url)}player.src=url;await player.play()}
 function say(text,opt){opt=opt||{};
- if(LIVEC){vozServidor(text).catch(()=>{if(tts)tts.speak(text,{voice:'airy',language:'pt-BR'}).catch(()=>{})});return true}
- if(tts){tts.speak(text,{voice:'airy',language:'pt-BR'}).catch(()=>{});return true}
+ if(LIVEC){vozServidor(text).catch(()=>{if(tts)tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{})});return true}
+ if(tts){tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{});return true}
  return false}
 window.NoorSay=say;
 
@@ -40,10 +40,9 @@ function render(){
  if(step===2)h+=`${prog(2)}<h3>Qual horário?</h3><p class="sub">${WK[S.d.getDay()]}, ${S.d.getDate()} de ${MO[S.d.getMonth()]}</p><div class="hrs">${HRS.map((x,i)=>`<button type="button" data-h="${i}">${x}</button>`).join('')}</div>`;
  if(step===3)h+=`${prog(3)}<h3>Como devemos te chamar?</h3><p class="sub">${when()}</p><input id="agn" autocomplete="given-name" placeholder="Seu nome" value="${esc(S.n)}"><button class="ok" type="button" ${S.n?'':'disabled'}>Continuar</button>`;
  if(step===4)h+=`${prog(4)}<h3>Seu WhatsApp</h3><p class="sub">Enviamos a confirmação, o lembrete do dia e o caminho até o ateliê.</p><input id="agp" inputmode="tel" autocomplete="tel" placeholder="(11) 90000 0000" value="${esc(S.p)}"><button class="ok" type="button" ${S.p.replace(/\D/g,'').length>=10?'':'disabled'}>Reservar</button>`;
- if(step===5)h+=`<div class="seal"><i></i></div><h3>Até breve, ${esc(S.n.split(' ')[0])}.</h3><p class="sub">${when()}</p>
-  <div class="wa"><div class="wa-h"><span class="wa-dot"></span>WhatsApp · NOOR Atelier<small>agora</small></div><p>Olá, ${esc(S.n.split(' ')[0])}. Sua visita ao ateliê está reservada para ${when().toLowerCase()}. No dia, te lembramos e mostramos o caminho.</p>
-  <div class="wa-b"><a href="${gcal()}" target="_blank" rel="noopener">Salvar na agenda</a><a href="${waze}" target="_blank" rel="noopener">Ir com Waze</a><a href="${uber}" target="_blank" rel="noopener">Chamar Uber</a></div></div>
-  <p class="fine">Demonstração: esta é a mensagem que chegaria no seu WhatsApp. Os botões já funcionam.</p>`;
+ if(step===5)h+=`<div class="seal"><i></i></div><h3>Pedido enviado, ${esc(S.n.split(' ')[0])}.</h3><p class="sub">${when()}<br>Rua Inglaterra, 88 · Jardim Europa</p>
+  <ol class="tl"><li><b>Agora</b><span>A equipe confirma o horário no seu WhatsApp.</span></li><li><b>Na véspera</b><span>Você recebe o lembrete com o convite para a sua agenda.</span></li><li><b>No dia</b><span>Chega o caminho até o ateliê, com Waze e Uber a um toque.</span></li></ol>
+  <a class="cal" href="${gcal()}" target="_blank" rel="noopener">Adicionar ao meu calendário</a>`;
  ag.innerHTML=h+'</div></div>';
  $('.x',ag).onclick=close;const bk=$('.bk',ag);if(bk)bk.onclick=()=>{step--;render()};
  ag.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.m=b.dataset.m;step=1;render()});
@@ -59,7 +58,7 @@ window.NoorAgenda=open;
 
 /* ---------- ESFERA (estilo visor) ---------- */
 document.body.insertAdjacentHTML('beforeend',`<button class="orb" type="button" aria-label="Abrir o concierge NOOR" aria-expanded="false"><span class="lbl">CONCIERGE NOOR</span><canvas width="176" height="176"></canvas></button>
-<section class="cg" role="dialog" aria-label="Concierge NOOR"><div class="cg-h"><canvas class="mini" width="72" height="72"></canvas><div><b>Concierge NOOR</b></div><button class="vo" type="button" aria-label="Ligar a voz" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="cx" type="button" aria-label="Fechar">×</button></div><div class="cg-m" aria-live="polite"></div><div class="cg-s"></div><form class="cg-f"><input placeholder="Pergunte sobre a NOOR" aria-label="Sua pergunta" maxlength="300"><button class="mic" type="button" aria-label="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="snd" type="submit" aria-label="Enviar"><svg viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="#1a130a" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></section>`);
+<section class="cg" role="dialog" aria-label="Concierge NOOR"><div class="cg-h"><canvas class="mini" width="72" height="72"></canvas><div><b>Concierge NOOR</b></div><button class="vo" type="button" aria-label="Desligar a voz" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="w" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="cx" type="button" aria-label="Fechar">×</button></div><div class="cg-m" aria-live="polite"></div><div class="cg-s"></div><form class="cg-f"><input placeholder="Pergunte sobre a NOOR" aria-label="Sua pergunta" maxlength="300"><button class="mic" type="button" aria-label="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="snd" type="submit" aria-label="Enviar"><svg viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="#1a130a" stroke-width="1.8" stroke-linecap="round"/></svg></button></form></section>`);
 const orb=$('.orb'),cg=$('.cg'),M=$('.cg-m',cg),SG=$('.cg-s',cg),form=$('.cg-f',cg),inp=$('input',form);
 function drawOrb(c,small){const x=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,cy=H/2,R=W*(small?.3:.22);
  const n=small?26:52,P=[];for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*2.399963;P.push([Math.cos(t)*r,y,Math.sin(t)*r])}

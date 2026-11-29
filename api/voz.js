@@ -1,5 +1,5 @@
 // NOOR · voz da concierge (feminina, português do Brasil) via fal.ai
-import { falKey, SEM_CHAVE, limitado } from './_fal.js';
+import { falKey, SEM_CHAVE, limitado, motivo } from './_fal.js';
 
 export const config = { maxDuration: 30 };
 const MODELO = process.env.VOZ_MODELO || 'fal-ai/kokoro/brazilian-portuguese';
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({ prompt: texto, voice: VOZ, speed: 1 })
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { console.error('voz', r.status, JSON.stringify(d).slice(0, 300)); return res.status(502).json({ erro: 'Voz indisponível agora.' }); }
+    if (!r.ok) { console.error('voz', r.status, JSON.stringify(d).slice(0, 300)); return res.status(502).json({ erro: motivo(r.status, d) }); }
     const url = d?.audio?.url || d?.audio_url || d?.audio_file?.url || (typeof d?.audio === 'string' ? d.audio : '');
     if (!url) return res.status(502).json({ erro: 'Voz sem áudio.' });
     res.setHeader('Cache-Control', 'no-store');

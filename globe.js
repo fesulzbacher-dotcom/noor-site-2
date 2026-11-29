@@ -37,12 +37,13 @@ function build(){
   if(mode==='globe'){const a=v3g(SP.lat,SP.lon).normalize(),b=v3g(d.lat,d.lon).normalize(),ang=a.angleTo(b),h=.01+.26*ang/Math.PI;
    for(let k=0;k<=N;k++){const t=k/N,p=a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang)));p.multiplyScalar(1+h*Math.sin(Math.PI*t));pts.push(p)}}
   else{const a=v3p(SP.lat,SP.lon),b=v3p(d.lat,d.lon),L=a.distanceTo(b),h=.01+L*.32;for(let k=0;k<=N;k++){const t=k/N,p=a.clone().lerp(b,t);p.y=.003+h*Math.sin(Math.PI*t);pts.push(p)}}
-  const rad=d.br?.0024:(mode==='globe'?.0042:.0058);
-  const geo=new T.TubeGeometry(new T.CatmullRomCurve3(pts),N,rad,6,false);
-  const line=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xe9be6e,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));line.geometry.setDrawRange(0,0);world.add(line);
-  const pulse=new T.Mesh(geo.clone(),new T.MeshBasicMaterial({color:0xfff0c4,transparent:true,opacity:1,blending:T.AdditiveBlending,depthWrite:false}));pulse.geometry.setDrawRange(0,0);world.add(pulse);
-  const dot=sprite(d.br?.025:.04,0);dot.position.copy(P(d));world.add(dot);
-  routes.push({d,line,pulse,dot,end:P(d),km:km(SP,d),ph:Math.random(),sp:.22+Math.random()*.12,fl:Math.random()*10});
+  const curve=new T.CatmullRomCurve3(pts),rad=d.br?.0009:(mode==='globe'?.0013:.0017);
+  const geo=new T.TubeGeometry(curve,N,rad,5,false);
+  const line=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xe2b866,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false}));line.geometry.setDrawRange(0,0);world.add(line);
+  // luz que viaja: três camadas com rastro que se apaga, como um LED percorrendo o fio
+  const pulse=[1,.45,.18].map((o,j)=>{const m=new T.Mesh(new T.TubeGeometry(curve,N,rad*(1.5-j*.2),5,false),new T.MeshBasicMaterial({color:0xfff2cc,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}));m.userData.o=o;m.geometry.setDrawRange(0,0);world.add(m);return m});
+  const dot=sprite(d.br?.02:.03,0);dot.position.copy(P(d));world.add(dot);
+  routes.push({d,line,pulse,dot,end:P(d),km:km(SP,d),ph:Math.random(),sp:.1+Math.random()*.06,fl:Math.random()*10});
  });
  tagsEl.innerHTML=routes.filter(r=>!r.d.br).map(r=>`<div class="tg"><b>${r.d.n}</b><small>${r.km.toLocaleString('pt-BR')} KM</small></div>`).join('')+`<div class="tg br"><b>Curitiba · Floripa · Porto Alegre · Cuiabá</b><small>BRASIL</small></div><div class="tg sp"><b>São Paulo</b><small>ORIGEM</small></div>`;
  t0=performance.now();
@@ -69,11 +70,12 @@ function loop(now){
  routes.forEach((r,i)=>{
   // 1) as linhas nascem juntas em São Paulo
   const grow=reduce?1:Math.min(1,Math.max(0,(e-.2-i*.06)/1.6)),ez=1-Math.pow(1-grow,3),n=Math.floor(ez*N);
-  r.line.geometry.setDrawRange(0,n*36);
+  r.line.geometry.setDrawRange(0,n*30);
   // 2) depois o LED corre pela linha, em pulsos intermitentes
-  const fl=Math.sin(now/170+r.fl)>-.2?1:.45;r.line.material.opacity=(.38+.14*Math.sin(now/600+r.fl))*fl;
-  if(grow>=1&&!reduce){const p=((e*r.sp+r.ph)%1),head=Math.floor(p*N),len=18,tail=Math.max(0,head-len);r.pulse.geometry.setDrawRange(tail*36,(head-tail)*36);r.pulse.material.opacity=fl}
-  else r.pulse.geometry.setDrawRange(0,0);
+  const fl=.82+.18*Math.sin(now/900+r.fl);r.line.material.opacity=.34*fl;
+  if(grow>=1&&!reduce){const p=((e*r.sp+r.ph)%1.25),head=Math.min(N,Math.floor(p*N));
+   r.pulse.forEach((m,j)=>{const len=[6,14,26][j],tail=Math.max(0,head-len),vis=p<=1.0||head<N;m.geometry.setDrawRange(tail*30,Math.max(0,head-tail)*30);m.material.opacity=m.userData.o*(p>1?Math.max(0,1-(p-1)*4):1)})}
+  else r.pulse.forEach(m=>m.geometry.setDrawRange(0,0));
   r.dot.material.opacity=grow>=1?(.55+.35*Math.abs(Math.sin(now/420+r.fl))):0;
   if(!r.d.br){const el=tags[ti++];const o=r.d.o||[0,12];if(el)el.classList.toggle('on',grow>=1&&place(el,r.end,o[1],o[0]))}
  });

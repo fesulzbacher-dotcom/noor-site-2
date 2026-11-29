@@ -16,7 +16,7 @@
 
 <header class="mast">
   <a class="word" href="#topo" aria-label="NOOR Atelier. Toque para ouvir como se fala" title="Noor se fala Nur">NOOR<small>ATELIER</small></a>
-  <nav aria-label="Navegação principal"><a href="#editorial">Editorial</a><a href="#primeira-luz">Primeira Luz</a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#objetos">Objetos de Luz</a><a href="#rotas">Rotas de Luz</a></nav>
+  <nav aria-label="Navegação principal"><a href="#editorial">Editorial</a><a href="#primeira-luz">Primeira Luz</a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#rotas">Rotas de Luz</a></nav>
   <div class="mright">
     <button class="snd-btn" type="button" aria-label="Ligar a música" aria-pressed="false"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
     <button class="burger" type="button" aria-label="Abrir menu"><i></i><i></i></button>
@@ -24,13 +24,13 @@
 </header>
 <audio id="musica" src="img/musica.m4a" loop preload="none"></audio>
 <div class="menu" role="dialog" aria-label="Menu"><button class="x" type="button" aria-label="Fechar menu">×</button>
-  <nav><a href="#editorial">Editorial</a><a href="#primeira-luz">Primeira <em>Luz</em></a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#objetos">Objetos de <em>Luz</em></a><a href="#a-casa">A Casa</a><a href="#rotas">Rotas de <em>Luz</em></a></nav>
+  <nav><a href="#editorial">Editorial</a><a href="#primeira-luz">Primeira <em>Luz</em></a><a href="#antes-do-sim">Antes do Sim</a><a href="#provador">Provador</a><a href="#a-casa">A Casa</a><a href="#rotas">Rotas de <em>Luz</em></a></nav>
 </div>
 <div class="hudrail" aria-hidden="true"><span class="hr-code">00</span><i><b></b></i><span class="hr-name">ABERTURA</span></div>
 
 <section class="hero" id="topo" aria-label="Abertura" data-code="ABERTURA">
   <img class="poster" src="img/capa.webp" alt="Retrato com tiara de estrelas">
-  <video muted loop playsinline preload="auto" poster="img/capa.webp" aria-hidden="true"><source src="img/abertura.mp4" type="video/mp4"></video>
+  <video muted playsinline preload="auto" poster="img/capa.webp" aria-hidden="true"><source src="img/abertura.mp4" type="video/mp4"></video>
   <div class="veil"></div>
   <div class="t">
     <button class="say" type="button" aria-label="Ouvir como se fala Noor"><span class="wave"><i></i><i></i><i></i><i></i></span>NOOR · SE FALA <em>NUR</em> · LUZ</button>
@@ -46,7 +46,7 @@
 </section>
 
 <section class="pl" id="primeira-luz" data-code="PRIMEIRA LUZ">
-  <img src="img/prova.webp" alt="O vestido bordado no manequim e no corpo da modelo" loading="lazy">
+  <img src="img/mare.webp" alt="Modelo de vestido vermelho sereia à beira do mar sob a lua" loading="lazy">
   <div class="flow"></div>
 </section>
 
@@ -66,10 +66,10 @@
 <section class="chap prov" id="provador" data-code="PROVADOR">
   <div class="intro"><span class="eye">Provador de Luz</span><h2>Veja a peça em você.</h2><p>Escolha a criação, os acessórios e envie a foto do seu rosto. A inteligência da casa veste você sem mudar quem você é.</p></div>
   <div class="pv2">
-    <div class="pv-step"><div class="pv-h"><span>I</span>A peça</div><div class="rail pv-dress" role="group" aria-label="Escolha a peça"></div></div>
+    <div class="pv-step"><div class="pv-h"><span>I</span>A peça<span class="rail-nav"><button type="button" data-r="pv-dress" data-d="-1" aria-label="Anteriores">‹</button><button type="button" data-r="pv-dress" data-d="1" aria-label="Próximas">›</button></span></div><div class="rail pv-dress" role="group" aria-label="Escolha a peça"></div></div>
     <div class="pv-step"><div class="pv-h"><span>II</span>Acessórios<small class="pv-acc-n">opcional</small></div>
       <div class="pv-tabs" role="tablist"><button type="button" data-tab="Bolsa" aria-selected="true">Bolsas</button><button type="button" data-tab="Bota" aria-selected="false">Botas</button><button type="button" data-tab="Quimono" aria-selected="false">Quimonos</button></div>
-      <div class="rail pv-acc" role="group" aria-label="Escolha os acessórios"></div></div>
+      <div class="rail-wrap"><div class="rail pv-acc" role="group" aria-label="Escolha os acessórios"></div><span class="rail-nav"><button type="button" data-r="pv-acc" data-d="-1" aria-label="Anteriores">‹</button><button type="button" data-r="pv-acc" data-d="1" aria-label="Próximas">›</button></span></div></div>
     <div class="pv-step"><div class="pv-h"><span>III</span>Sua foto</div>
       <div class="pv-up">
         <label class="slot" data-k="rosto"><input type="file" accept="image/*" hidden><span class="ph">+ Seu rosto</span><img alt="" hidden><i class="scan"></i></label>
@@ -82,24 +82,13 @@
   </div>
 </section>
 
-<section class="chap obj" id="objetos" data-code="OBJETOS DE LUZ">
-  <div class="intro"><span class="eye">Objetos de Luz · a loja da casa</span><h2>Para levar a NOOR com você.</h2><p>Toque numa vitrine para abrir. Cada peça pode ser lida pela lente ou provada em você.</p></div>
-  <div class="tiles">
-    <button class="tile" type="button" data-cat="Bolsa"><img src="cat/t/49.webp" alt="" loading="lazy"><span><small>Bordadas à mão</small>Bolsas da casa</span></button>
-    <button class="tile" type="button" data-cat="Bota"><img src="cat/t/65.webp" alt="" loading="lazy"><span><small>Passamanaria</small>Botas</span></button>
-    <button class="tile" type="button" data-cat="Quimono"><img src="cat/t/56.webp" alt="" loading="lazy"><span><small>Seda japonesa</small>Quimonos</span></button>
-    <button class="tile" type="button" data-cat="Acervo"><img src="cat/t/6.webp" alt="" loading="lazy"><span><small>Para alugar</small>Acervo da casa</span></button>
-  </div>
-  <div class="vitrine" hidden></div>
-</section>
-
 <section class="casa" id="a-casa" data-code="A CASA">
   <img src="img/salao.webp" alt="Editorial no salão do ateliê" loading="lazy">
   <div class="copy">
     <span class="eye">A Casa</span>
     <h2>Uma ideia de luz.</h2>
     <p>Aos quinze anos, em Maringá, Amanda já tinha sua própria grife de crochê. Noor quer dizer luz, e é isso que ela leva a quem veste suas criações.</p>
-    <div class="press"><span>Na imprensa</span><b>¡HOLA!</b><b>Central da Noiva</b></div>
+    
   </div>
 </section>
 
@@ -113,7 +102,7 @@
 <section class="close" aria-label="Encerramento" data-code="ATÉ BREVE">
   <div class="cpic"><img src="img/fachada.webp" alt="" loading="lazy"></div>
   <div class="c">
-    <svg class="sigsvg" viewBox="0 0 900 170" role="img" aria-label="Amanda Freitas"><text x="450" y="118" text-anchor="middle">Amanda Freitas</text></svg>
+    <p class="sig" aria-label="Amanda Freitas"></p>
     <p class="addr">Visitas com hora marcada<br>Rua Inglaterra, 88 · Jardim Europa · São Paulo<br><a href="https://www.instagram.com/noor.atelier/" target="_blank" rel="noopener">@noor.atelier</a></p>
   </div>
 </section>

@@ -3,7 +3,7 @@
 // pede ao fal.ai a imagem da cliente vestindo tudo e devolve a imagem.
 // A chave fica só na variável de ambiente FAL_KEY da Vercel. Nada é guardado pelo site,
 // e sync_mode faz o fal.ai devolver a imagem direto, sem guardar no histórico.
-import { falKey, SEM_CHAVE, limitado } from './_fal.js';
+import { falKey, SEM_CHAVE, limitado, motivo } from './_fal.js';
 
 export const config = { maxDuration: 60 };
 
@@ -70,8 +70,7 @@ export default async function handler(req, res) {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
       console.error('fal', r.status, JSON.stringify(data).slice(0, 500));
-      const msg = r.status === 401 || r.status === 403 ? 'A chave do fal.ai foi recusada. Confira a chave na Vercel.' : r.status === 402 || r.status === 429 ? 'Sem crédito no fal.ai ou limite atingido. Confira em fal.ai/dashboard/billing.' : 'O serviço de imagem não respondeu agora. Tente de novo.';
-      return res.status(502).json({ erro: msg });
+      return res.status(502).json({ erro: motivo(r.status, data) });
     }
     const url = data?.images?.[0]?.url;
     if (!url) return res.status(502).json({ erro: 'A imagem não veio. Tente com outra foto.' });

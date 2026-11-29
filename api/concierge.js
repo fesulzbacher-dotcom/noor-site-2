@@ -25,5 +25,5 @@ export default async function handler(req, res) {
     const txt = await chat([{ role: 'system', content: SISTEMA }, ...msgs], { max_tokens: 220 });
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ resposta: String(txt).trim() });
-  } catch (e) { console.error(e); return res.status(502).json({ erro: 'Sem resposta agora.' }); }
+  } catch (e) { console.error(e); return res.status(502).json({ erro: e.falStatus ? e.message : 'Sem resposta agora.' }); }
 }
