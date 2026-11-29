@@ -174,6 +174,45 @@ function fitClose(){const W=close.clientWidth,H=close.clientHeight,ar=(cim.natur
 new ResizeObserver(fitClose).observe(close);cim.addEventListener('load',fitClose);
 const sig=$('.sig',close);sig.innerHTML='<span class="ink" aria-hidden="true">Amanda Freitas</span><i class="pen" aria-hidden="true"></i>';
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){close.classList.add('write');o.disconnect()}},{threshold:.35}).observe(close);
+/* ================= WESTERN COUTURE ================= */
+(()=>{const wc=$('.wc');if(!wc)return;
+const S=(x,y,t,d,tags)=>({x,y,t,d,tags});
+const LINES=[
+ {nome:'NOOR · Raízes',sub:'Western Heritage · luxo atemporal',lead:'Marrom cacau profundo, para quem leva a estrada no sangue.',
+  pal:['#4E3328','#73523F','#33241F','#A99470','#E4D8C5'],
+  txt:'Feltro ultrafino, copa estruturada, couro entrelaçado à mão na bandinha, pequenas aplicações de ouro envelhecido e borda cuidadosamente polida. A bota acompanha em camurça cacau com bordado de folhagem em fio champagne.',
+  pecas:[
+   {img:'img/w-chapeu-raizes.webp',t:'Chapéu Raízes',ana:[[55,24,'Vinco central','l'],[44,36,'Copa','r'],[38,53,'Bandinha trançada','r',9],[64,52,'Medalhão','l',-14],[14,52,'Aba bordada','r'],[82,67,'Borda com cristais','l',7]],
+    spots:[S(55,24,'Vinco central','Vinco longitudinal com depressões laterais, a assinatura da copa cattleman.',['COPA','FELTRO']),S(38,53,'Bandinha trançada','Couro cacau entrelaçado à mão, com placa de ouro envelhecido.',['COURO','À MÃO']),S(64,52,'Medalhão','Concho dourado vazado com cristal ao centro.',['OURO','CRISTAL']),S(15,55,'Aba bordada','Folhagem em fios dourados e cristais que acompanham a curva da aba.',['BORDADO','CRISTAIS']),S(82,67,'Borda','Borda debruada com contas douradas, polida peça por peça.',['ACABAMENTO'])]},
+   {img:'img/w-bota-raizes.webp',t:'Bota Raízes',ana:[[37,40,'Bordado de folhagem',1],[26,14,'Alça',0],[26,55,'Vivo dourado',0],[23,76,'Salto empilhado',0],[52,74,'Biqueira bordada',1]],
+    spots:[S(37,40,'Bordado de folhagem','Folhas em fio champagne, desenhadas para alongar a perna.',['BORDADO','FIO CHAMPAGNE']),S(26,55,'Vivo dourado','Filete fino que marca a costura lateral e desenha a silhueta.',['ACABAMENTO']),S(52,74,'Biqueira','Ponta fina com bordado espelhado ao cano.',['BICO FINO']),S(23,76,'Salto','Salto cubano em madeira empilhada, firme para o palco.',['MADEIRA'])]}
+  ]},
+ {nome:'NOOR · Aurora',sub:'Western Couture · alta chapelaria',lead:'Marfim champagne, concebido para figurinos especiais, apresentações e editoriais.',
+  pal:['#E6DFCF','#F3EEE6','#C9BFAA','#B9A47A','#A9A8A3'],
+  txt:'Feltro claro aveludado, aba larga esculpida, bandinha de couro marfim e trabalho artesanal de microcristais com fios metálicos champagne. Bordado inspirado na alta costura, sem transformar a peça em fantasia.',
+  pecas:[
+   {img:'img/w-chapeu-aurora.webp',t:'Chapéu Aurora',ana:[[50,23,'Vinco central','l'],[38,34,'Copa','r'],[49,49,'Medalhão','l',-12],[10,48,'Aba esculpida','r',10],[90,52,'Microcristais','l'],[50,69,'Pérolas','l',6]],
+    spots:[S(50,23,'Vinco central','Copa aveludada com vinco suave, em feltro marfim.',['COPA','FELTRO']),S(49,49,'Bandinha','Couro marfim lavrado com medalhão de filigrana e cristal.',['FILIGRANA','CRISTAL']),S(10,50,'Aba esculpida','Arabescos em fio champagne cravejados de microcristais.',['BORDADO','MICROCRISTAIS']),S(50,69,'Borda','Contorno de pérolas e cristais que segue toda a aba.',['PÉROLAS'])]},
+   {img:'img/w-bota-aurora.webp',t:'Bota Aurora',ana:[[40,32,'Arabescos de cristal',1],[43,27,'Rosácea',0],[27,56,'Filete dourado',0],[22,74,'Salto em madeira',0],[52,74,'Biqueira bordada',1]],
+    spots:[S(43,28,'Rosácea','Flor de cristal que ilumina o cano.',['CRISTAL']),S(40,40,'Arabescos','Fios dourados contornando microcristais em movimento.',['BORDADO','FIO DOURADO']),S(27,56,'Filete','Vivo metálico que desenha a costura lateral.',['ACABAMENTO']),S(52,74,'Biqueira','Bico fino com folhagem cravejada.',['MICROCRISTAIS']),S(22,74,'Salto','Madeira natural empilhada, acabamento acetinado.',['MADEIRA'])]}
+  ]}
+];
+const tabs=$$('.wc-tabs button',wc),rail=$('.wc-rail',wc);
+function show(l){const L=LINES[l];tabs.forEach((b,i)=>b.setAttribute('aria-selected',String(i===l)));wc.dataset.l=l;
+ $('.wc-sub',wc).textContent=L.sub;$('.wc-name',wc).textContent=L.nome;$('.wc-lead',wc).textContent=L.lead;$('.wc-txt',wc).textContent=L.txt;
+ $('.wc-pal',wc).innerHTML=L.pal.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('');
+ rail.innerHTML=L.pecas.map((p,i)=>`<figure class="wc-card"><div class="wc-pic"><img src="${p.img}" alt="${esc(p.t)}" loading="lazy" draggable="false"><span class="wc-sig" aria-hidden="true">NOOR</span>
+  <svg class="wc-ana" viewBox="0 0 100 133.3" preserveAspectRatio="none" aria-hidden="true">${p.ana.map(a=>{const R=a[3]?a[3]==='r':a[0]<50,dy=a[4]??-6,y=a[1]*1.333,lx=R?a[0]+12:a[0]-12,ly=(a[1]+dy)*1.333;return `<g><circle cx="${a[0]}" cy="${y}" r=".9"/><polyline points="${a[0]},${y} ${lx},${ly}"/></g>`}).join('')}</svg>
+  ${p.ana.map(a=>{const R=a[3]?a[3]==='r':a[0]<50,lx=R?a[0]+12:a[0]-12;return `<span class="wc-lab ${R?'r':'l'}" style="left:${lx}%;top:${a[1]+(a[4]??-6)}%">${esc(a[2])}</span>`}).join('')}
+  </div><figcaption><b>${esc(p.t)}</b><span><button type="button" class="wc-anab" aria-pressed="false">Anatomia</button><button type="button" class="wc-lens" aria-label="Lente em ${esc(p.t)}">${lensIcon}</button></span></figcaption></figure>`).join('');
+ $$('.wc-card',rail).forEach((c,i)=>{const p=L.pecas[i];
+  $('.wc-anab',c).onclick=()=>{const on=!c.classList.contains('ana');c.classList.toggle('ana',on);$('.wc-anab',c).setAttribute('aria-pressed',String(on))};
+  $('.wc-lens',c).onclick=()=>openLens(p.img,p.spots,p.t)});
+ rail.scrollLeft=0}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+// a anatomia acende sozinha a primeira vez que a seção aparece
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){const c=$('.wc-card',rail);if(c){c.classList.add('ana');$('.wc-anab',c).setAttribute('aria-pressed','true')}o.disconnect()}},{threshold:.45}).observe(rail);
+})();
 })();
 
 (()=>{const f=document.querySelectorAll('.pl .film img');if(!f.length)return;const dur=[13000,8000,8000];let i=0;
