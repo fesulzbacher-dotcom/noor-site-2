@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   if (limitado(req, 50, 10)) return res.status(429).json({});
   try {
     const { audio } = await voz(texto);
-    if (texto.length < 80 && cache.size < 60) cache.set(texto, audio);
+    if (texto.length < 400 && cache.size < 80) cache.set(texto, audio);
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ audio });
   } catch (e) { console.error('voz', e.message); return res.status(503).json({}); }

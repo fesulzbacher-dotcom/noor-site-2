@@ -13,16 +13,25 @@ const player=new Audio();player.preload='auto';player.onplay=()=>speaking=true;p
 const SILENT=(()=>{const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
 let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;try{player.src=SILENT;player.play().catch(()=>{})}catch(e){}}
 addEventListener('pointerdown',unlock,{once:true});
-if(LIVEC)setTimeout(()=>{fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:'Nur.'})}).then(r=>r.json()).then(d=>{if(d.audio)vozCache.set('Nur.',d.audio)}).catch(()=>{})},2500);
 const vozCache=new Map();
-async function vozServidor(text){let url=vozCache.get(text);if(!url){const r=await fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:text})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.audio)throw new Error(d.erro||'voz');url=d.audio;vozCache.set(text,url)}player.src=url;await player.play()}
-const VOZ_FIXA=new Set();fetch('voz/lista.json?v=2').then(r=>r.json()).then(l=>l.forEach(k=>VOZ_FIXA.add(k))).catch(()=>{});
-const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(String(t).replace(/\s+/g,' ').trim())){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const FALADO=t=>String(t).replace(/\bNOOR\b|\bNoor\b/g,'Nur');
+function pedeVoz(text){if(vozCache.has(text))return vozCache.get(text);
+ const pr=fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:text})}).then(r=>r.json()).then(d=>{if(!d.audio)throw 0;return d.audio});
+ pr.catch(()=>vozCache.delete(text));vozCache.set(text,pr);return pr}
+// voz do sistema como reserva: escolhe a voz feminina mais natural do aparelho
+let vozSis=null;const PREF=[/luciana/i,/francisca/i,/fernanda/i,/vit[oó]ria/i,/thalita/i,/maria/i,/female|feminin/i,/google portugu[eê]s do brasil/i];
+function escolhe(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));const pool=br.length?br:vs.filter(v=>/^pt/i.test(v.lang));
+ for(const re of PREF){const v=pool.find(v=>re.test(v.name)&&/enhanced|aprimorad|premium|natural/i.test(v.name))||pool.find(v=>re.test(v.name));if(v)return vozSis=v}vozSis=pool[0]||null}
+if(window.speechSynthesis){escolhe();speechSynthesis.onvoiceschanged=escolhe}
+function falaSis(text){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(FALADO(text));u.lang='pt-BR';if(vozSis)u.voice=vozSis;u.rate=.94;u.pitch=1.02;u.onstart=()=>speaking=true;u.onend=()=>speaking=false;speechSynthesis.speak(u)}catch(e){}}
+addEventListener('pointerdown',()=>{try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}},{once:true});
+if(LIVEC)setTimeout(()=>{pedeVoz('Nur.');pedeVoz(saudacao())},1800);
+function saudacao(){const h=new Date().getHours();return (h>=12&&h<18?'Boa tarde':h>=18?'Boa noite':'Bom dia')+'. Eu sou a concierge da NOOR. Posso te contar sobre as criações, as noivas, o acervo ou reservar a sua visita.'}
 function say(text,opt){opt=opt||{};
- const fk=fnv(text);if(VOZ_FIXA.has(fk)){try{player.src='voz/'+fk+'.mp3?v=2';player.play().catch(()=>{})}catch(e){}return true}
- if(LIVEC){vozServidor(text).catch(()=>{if(tts)tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{})});return true}
+ if(LIVEC){let pronto=false;const tm=setTimeout(()=>{if(!pronto){pronto=true;falaSis(text)}},opt.nome?900:6000);
+  pedeVoz(text).then(url=>{if(pronto)return;pronto=true;clearTimeout(tm);if(window.speechSynthesis)speechSynthesis.cancel();player.src=url;player.play().catch(()=>falaSis(text))}).catch(()=>{if(!pronto){pronto=true;clearTimeout(tm);falaSis(text)}});return true}
  if(tts){tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{});return true}
- return false}
+ falaSis(text);return true}
 window.NoorSay=say;
 
 /* ---------- AGENDA ---------- */
@@ -115,7 +124,7 @@ async function ask(q){
  if(!ans){await new Promise(r=>setTimeout(r,800));const hit=LOCAL.find(([re])=>re.test(q));ans=hit?hit[1]:'Posso te contar sobre as criações sob medida, as noivas, o acervo e a história da Amanda, ou reservar sua visita ao ateliê. [[AGENDA]]'}
  dots.remove();hist.push({role:'assistant',content:ans});add('ai',ans,topic(q));busy=false}
 function saud(){const h=new Date().getHours();return h>=12&&h<18?'Boa tarde':h>=18?'Boa noite':'Bom dia'}
-function hello(){if(M.childElementCount)return;add('ai',saud()+'. Eu sou a concierge da NOOR. Posso te contar sobre as criações, as noivas, o acervo ou reservar a sua visita.','inicio')}
+function hello(){if(M.childElementCount)return;add('ai',saudacao(),'inicio')}
 function toggle(o){cg.classList.toggle('on',o);orb.setAttribute('aria-expanded',String(o));document.body.classList.toggle('cg-open',o);if(o){hello();setTimeout(()=>{if(matchMedia('(min-width:700px)').matches)inp.focus()},350)}else if(tts)tts.stop()}
 orb.onclick=()=>toggle(!cg.classList.contains('on'));$('.cx',cg).onclick=()=>toggle(false);
 const vo=$('.vo',cg);vo.onclick=()=>{voiceOn=!voiceOn;vo.setAttribute('aria-pressed',String(voiceOn));vo.setAttribute('aria-label',voiceOn?'Desligar a voz':'Ligar a voz');if(voiceOn){const last=[...M.querySelectorAll('.msg.ai')].pop();if(last)say(last.firstChild?last.firstChild.textContent:last.textContent)}else{if(tts)tts.stop()}};
