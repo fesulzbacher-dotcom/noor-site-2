@@ -388,3 +388,75 @@ h2,.intro h2{font-size:clamp(30px,4.4vw,54px)}
 @keyframes kb2{from{transform:scale(1)}to{transform:scale(1.06)}}
 .pl .flow{padding-top:40svh}
 .pl{background:#070605}.pl>img{top:72px;height:calc(100% - 72px)}
+
+.lv-x{display:none}
+.lv-x2{position:absolute;z-index:6;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,226,166,.45);background:rgba(8,7,6,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff4dc;font-size:24px;font-weight:200;line-height:1;cursor:pointer}
+
+/* editorial: próximas páginas espiando à direita, mesmo tamanho */
+#editorial{overflow:hidden}
+.deck{width:min(74vw,500px);margin:24px auto 0;transform:translateX(-7vw)}
+@media(min-width:900px){.deck{transform:translateX(-60px)}}
+.card{transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s,filter .8s}
+.card .fx{display:none}
+.card.flash img{animation:none}
+
+/* Primeira Luz: filme contínuo */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pl .film{position:absolute;left:0;right:0;top:72px;bottom:0;overflow:hidden;background:#070605}
+.pl .film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2.2s ease;animation:none;transform:scale(1.08);top:0}
+.pl .film img.on{opacity:1}
+.pl .film .f-a.on{animation:fza 9s linear forwards}
+.pl .film .f-b.on{animation:fzb 9s linear forwards}
+.pl .film .f-c{object-position:6% 30%}
+.pl .film .f-c.on{animation:fpan 14s cubic-bezier(.45,0,.4,1) forwards}
+@keyframes fza{from{transform:scale(1.04) translateY(1%)}to{transform:scale(1.16) translateY(-2%)}}
+@keyframes fzb{from{transform:scale(1.18) rotate(.6deg)}to{transform:scale(1.04) rotate(0)}}
+@keyframes fpan{0%{object-position:8% 30%;transform:scale(1.1)}55%{object-position:78% 20%;transform:scale(1.04)}100%{object-position:80% 14%;transform:scale(1.12)}}
+@media(min-aspect-ratio:1/1){.pl .film .f-c.on{animation:fza 14s linear forwards}}
+/* provador maior */
+.pv2{padding:0 5vw}
+.pv2 .rail{margin:0 -5vw;padding:16px 5vw 8px;scroll-padding-left:5vw}
+.pc{width:clamp(200px,62vw,300px);border-radius:16px}
+.pv-acc .pc{width:clamp(170px,46vw,240px)}
+.pc span{font-size:20px;left:14px;right:14px;bottom:14px}
+.pc .tick{width:28px;height:28px}
+.pc-lens{width:40px;height:40px;top:10px;left:10px}.pc-lens svg{width:20px;height:20px}
+.pv-h{font-size:30px}
+.pv-tabs button{font-size:16px;padding:11px 20px;min-height:48px}
+.pv-up .slot{min-height:200px}
+.pv-sel{font-size:24px}
+
+/* lupa do Brasil */
+.lupa{position:absolute;z-index:4;right:5vw;bottom:calc(max(28px,5svh) + 66px);width:170px;height:170px;border-radius:50%;overflow:hidden;border:1px solid rgba(246,197,72,.55);box-shadow:0 0 0 5px rgba(246,197,72,.06),0 0 30px rgba(246,197,72,.18),inset 0 0 30px rgba(0,0,0,.6);background-repeat:no-repeat;filter:saturate(.8);transition:opacity .6s}
+.lupa.off{opacity:0;pointer-events:none}
+.lupa::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 55%,rgba(7,6,5,.55))}
+.lupa svg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.lupa .b{fill:none;stroke:#f6c548;stroke-width:1;opacity:.45}
+.lupa .p{fill:none;stroke:#f6c548;stroke-width:1;stroke-dasharray:14 86;stroke-dashoffset:100;animation:lupaP 2.8s linear infinite var(--d),lupaB .9s steps(2) infinite}
+@keyframes lupaP{to{stroke-dashoffset:0}}
+@keyframes lupaB{50%{opacity:.35}}
+.lupa circle{fill:#ffe39a}.lupa .sp{fill:#fff3c9;filter:drop-shadow(0 0 4px #f6c548)}
+.lupa span{position:absolute;z-index:2;transform:translate(-50%,-140%);font:500 8.5px/1 var(--sans);letter-spacing:.06em;color:#fff3d6;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap}
+.lupa b{position:absolute;z-index:2;left:50%;bottom:10px;transform:translateX(-50%);font:500 8px var(--sans);letter-spacing:.3em;color:#f6c548}
+
+/* fechamento: cidade com mais luz quente */
+.cpic img{filter:grayscale(1) brightness(.52) contrast(1.06)}
+.cpic .city{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(40% 22% at 22% 46%,rgba(255,176,80,.55),transparent 70%),radial-gradient(30% 20% at 42% 36%,rgba(255,196,110,.5),transparent 70%),linear-gradient(180deg,transparent 30%,rgba(255,170,80,.18) 60%,transparent 90%)}
+.glow{animation:none!important;background:radial-gradient(circle,rgba(255,240,200,.95) 0,rgba(255,200,100,.55) 14%,rgba(255,170,60,.16) 40%,transparent 66%)}
+/* assinatura escrita à mão */
+.close p.sig{position:relative;display:inline-block;margin:0;font:400 clamp(52px,13vw,104px)/1.25 'Pinyon Script',var(--serif);font-style:normal;letter-spacing:0;color:#f1dfb6;text-shadow:0 0 14px rgba(255,214,140,.18);padding:0 .15em}
+.close p.sig .ink{display:inline-block;clip-path:inset(-20% 100% -20% 0);opacity:.92}
+.close.write p.sig .ink{animation:escreve 3.6s cubic-bezier(.45,.05,.4,1) .4s forwards}
+@keyframes escreve{to{clip-path:inset(-20% -2% -20% 0)}}
+.close p.sig .pen{position:absolute;top:58%;left:.15em;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff3cf;box-shadow:0 0 10px 3px rgba(255,214,140,.7);opacity:0}
+.close.write p.sig .pen{animation:pena 3.6s cubic-bezier(.45,.05,.4,1) .4s forwards}
+@keyframes pena{0%{opacity:0;left:.15em;transform:translateY(0)}6%{opacity:1}20%{transform:translateY(-.18em)}35%{transform:translateY(.12em)}50%{transform:translateY(-.22em)}65%{transform:translateY(.1em)}80%{transform:translateY(-.15em)}94%{opacity:1}100%{opacity:0;left:calc(100% - .15em);transform:none}}
+@media(prefers-reduced-motion:reduce){.close p.sig .ink{clip-path:none;animation:none}.close p.sig .pen{display:none}}
+.close::after{z-index:1;background:radial-gradient(70% 55% at 50% 52%,rgba(8,7,6,.1),rgba(8,7,6,.7))}
+.cpic{z-index:2;pointer-events:none}
+.cpic img{position:relative;z-index:0}
+.close .c{z-index:3}
+.cpic .glow{z-index:1;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,248,220,1) 0,rgba(255,214,120,.85) 9%,rgba(255,180,70,.38) 24%,rgba(255,160,50,.12) 45%,transparent 68%)}
+.cpic .glow::after{content:"";position:absolute;left:50%;top:50%;width:260%;height:260%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,180,80,.22),transparent 62%)}
+.close p.sig{white-space:nowrap;font-size:clamp(46px,12vw,104px)}
+.card:not(.top) .cap,.card:not(.top) .lensbtn{opacity:0;transition:opacity .4s}

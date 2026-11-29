@@ -3,24 +3,24 @@
 // pede ao fal.ai a imagem da cliente vestindo tudo e devolve a imagem.
 // A chave fica só na variável de ambiente FAL_KEY da Vercel. Nada é guardado pelo site,
 // e sync_mode faz o fal.ai devolver a imagem direto, sem guardar no histórico.
-import { falKey, SEM_CHAVE, limitado, motivo } from './_fal.js';
+import { limitado } from './_fal.js';
+import { temIA, editarImagem, GENTIL } from './_ai.js';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 90 };
 
 const EDITORIAL = {
   brocado: 'black structured corset with a gold embroidered medallion skirt and gold tassels',
   mare: 'deep red mermaid gown with a high embroidered lace neckline',
   pedraria: 'black corset covered in multicolour jewel embroidery'
 };
-const MODELO = process.env.FAL_MODEL || 'fal-ai/nano-banana/edit';
 const MAX = 3_200_000;
 const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(s) && s.length < MAX;
 const idOk = s => typeof s === 'string' && /^(ed:[a-z]+|cat:\d{1,3})$/.test(s);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erro: 'Use POST.' }); }
-  if (!falKey()) return res.status(500).json({ erro: SEM_CHAVE });
-  if (limitado(req, 6, 10)) return res.status(429).json({ erro: 'Muitas tentativas seguidas. Tente de novo em alguns minutos.' });
+  if (!temIA()) { console.error('provador: nenhuma chave de IA'); return res.status(503).json({ erro: GENTIL.provador }); }
+  if (limitado(req, 6, 10)) return res.status(429).json({ erro: GENTIL.muitas });
 
   const { rosto, corpo, peca, acessorios } = req.body || {};
   if (!idOk(peca)) return res.status(400).json({ erro: 'Escolha a peça.' });
@@ -62,22 +62,11 @@ export default async function handler(req, res) {
     `Setting: elegant couture atelier with warm soft light, vertical 2:3 framing, sharp focus, high detail. No text, no logos, no extra people.`;
 
   try {
-    const r = await fetch(`https://fal.run/${MODELO}`, {
-      method: 'POST',
-      headers: { Authorization: `Key ${falKey()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, image_urls: imagens, num_images: 1, output_format: 'jpeg', aspect_ratio: '2:3', sync_mode: true })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      console.error('fal', r.status, JSON.stringify(data).slice(0, 500));
-      return res.status(502).json({ erro: motivo(r.status, data) });
-    }
-    const url = data?.images?.[0]?.url;
-    if (!url) return res.status(502).json({ erro: 'A imagem não veio. Tente com outra foto.' });
+    const { imagem } = await editarImagem(prompt, imagens);
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({ imagem: url });
+    return res.status(200).json({ imagem });
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ erro: 'Falha ao gerar a imagem. Tente de novo.' });
+    console.error('provador', e.message);
+    return res.status(503).json({ erro: GENTIL.provador });
   }
 }

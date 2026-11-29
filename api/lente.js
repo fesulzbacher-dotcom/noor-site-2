@@ -1,5 +1,6 @@
 // NOOR · lente: a inteligência olha a foto e encontra sozinha os detalhes da peça
-import { falKey, SEM_CHAVE, limitado, chat } from './_fal.js';
+import { limitado } from './_fal.js';
+import { chat, GENTIL, temIA } from './_ai.js';
 
 export const config = { maxDuration: 40 };
 
@@ -10,8 +11,8 @@ x e y são a posição do detalhe em porcentagem da largura e da altura da foto,
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erro: 'Use POST.' }); }
-  if (!falKey()) return res.status(500).json({ erro: SEM_CHAVE });
-  if (limitado(req, 20, 10)) return res.status(429).json({ erro: 'Muitas leituras seguidas.' });
+  if (!temIA()) return res.status(503).json({ erro: GENTIL.lente });
+  if (limitado(req, 20, 10)) return res.status(429).json({ erro: GENTIL.muitas });
   let caminho = String((req.body || {}).imagem || '').replace(/^\.?\/?/, '/');
   if (!/^\/(cat\/f\/\d{1,3}\.jpg|img\/[a-z]+\.webp|pecas\/[a-z]+\.jpg)$/.test(caminho)) return res.status(400).json({ erro: 'Imagem inválida.' });
   const host = req.headers['x-forwarded-host'] || req.headers.host;
@@ -24,8 +25,8 @@ export default async function handler(req, res) {
       t: String(s.t).slice(0, 40), d: String(s.d || '').slice(0, 200),
       tags: Array.isArray(s.tags) ? s.tags.slice(0, 2).map(t => String(t).toUpperCase().slice(0, 18)) : []
     }));
-    if (!spots.length) return res.status(502).json({ erro: 'A lente não encontrou detalhes nesta foto.' });
+    if (!spots.length) return res.status(502).json({ erro: GENTIL.lente });
     res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.status(200).json({ titulo: String(j.titulo || '').slice(0, 60), spots });
-  } catch (e) { console.error(e); return res.status(502).json({ erro: e.falStatus ? e.message : 'A lente não conseguiu ler agora.' }); }
+  } catch (e) { console.error('lente', e.message); return res.status(503).json({ erro: GENTIL.lente }); }
 }

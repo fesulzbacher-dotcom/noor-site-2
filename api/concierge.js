@@ -1,5 +1,6 @@
 // NOOR · concierge: respostas com inteligência de verdade (modelo de linguagem via fal.ai)
-import { falKey, SEM_CHAVE, limitado, chat } from './_fal.js';
+import { limitado } from './_fal.js';
+import { chat, GENTIL } from './_ai.js';
 
 export const config = { maxDuration: 30 };
 
@@ -16,8 +17,7 @@ Regras: nunca informe preços, prazos ou disponibilidade; diga que a equipe do a
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erro: 'Use POST.' }); }
-  if (!falKey()) return res.status(500).json({ erro: SEM_CHAVE });
-  if (limitado(req, 30, 10)) return res.status(429).json({ erro: 'Muitas perguntas seguidas.' });
+  if (limitado(req, 30, 10)) return res.status(429).json({ erro: GENTIL.muitas });
   const hist = Array.isArray((req.body || {}).historico) ? req.body.historico : [];
   const msgs = hist.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 800) })).filter(m => m.content);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return res.status(400).json({ erro: 'Sem pergunta.' });
@@ -25,5 +25,5 @@ export default async function handler(req, res) {
     const txt = await chat([{ role: 'system', content: SISTEMA }, ...msgs], { max_tokens: 220 });
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ resposta: String(txt).trim() });
-  } catch (e) { console.error(e); return res.status(502).json({ erro: e.falStatus ? e.message : 'Sem resposta agora.' }); }
+  } catch (e) { console.error('concierge', e.message); return res.status(503).json({ erro: GENTIL.concierge }); }
 }

@@ -52,15 +52,15 @@ async function openLens(src,spots,title){
  const img=new Image();img.src=src;img.alt=title||'';
  await new Promise(ok=>{if(img.complete&&img.naturalWidth)ok();else{img.onload=ok;img.onerror=ok}});
  const ar=(img.naturalWidth||2)/(img.naturalHeight||3);
- const fit=()=>{const mw=innerWidth*.94,mh=innerHeight*.84;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar}st.style.width=w+'px';st.style.height=h+'px'};
- const st=document.createElement('div');st.className='stage lv-stage';st.appendChild(img);lvWrap.appendChild(st);fit();addEventListener('resize',fit);
+ const fit=()=>{const mw=innerWidth*.96,mh=innerHeight*.9;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar}st.style.width=w+'px';st.style.height=h+'px'};
+ const st=document.createElement('div');st.className='stage lv-stage';st.appendChild(img);const xb=document.createElement('button');xb.type='button';xb.className='lv-x2';xb.setAttribute('aria-label','Fechar a lente');xb.textContent='×';xb.onclick=e=>{e.stopPropagation();closeLens()};st.appendChild(xb);lvWrap.appendChild(st);fit();addEventListener('resize',fit);
  if(!spots){
-  if(!LIVE){lvMsg.textContent='No site publicado, a lente lê esta peça sozinha com inteligência artificial.';return}
+  if(!LIVE){lvMsg.textContent='A lente desta peça chega em breve.';return}
   st.classList.add('reading');lvMsg.textContent='A lente está lendo a peça';
-  try{const d=await lendo(src);spots=d.spots;title=title||d.titulo}catch(e){st.classList.remove('reading');lvMsg.textContent=e.message;return}
+  try{const d=await lendo(src);spots=d.spots;title=title||d.titulo}catch(e){st.classList.remove('reading');lvMsg.textContent='A lente está se preparando para esta peça. Tente novamente em instantes.';return}
   st.classList.remove('reading');lvMsg.textContent='';
  }
- hudNow=window.NoorHUD(st,spots,{left:'NOOR · LENTE',right:(title||'').toUpperCase().slice(0,26)});
+ hudNow=window.NoorHUD(st,spots,{});
 }
 function closeLens(){lv.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{lv.hidden=true;if(hudNow){hudNow.destroy();hudNow=null}lvWrap.innerHTML=''},400)}
 $('.lv-x').onclick=closeLens;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lv.hidden)closeLens()});
@@ -69,21 +69,19 @@ window.NoorLens=openLens;
 /* ================= EDITORIAL: revista que se folheia ================= */
 const ED=window.NOOR_ED||[];
 const deck=$('.deck');let di=0;
-const lensIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-dasharray="3 2.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor"/></svg>';
+const lensIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
 $$('.lens-ic').forEach(b=>b.innerHTML=lensIcon);
 deck.innerHTML=ED.map((e,i)=>`<figure class="card" data-i="${i}"><img src="img/${e[0]}.webp" alt="${esc(e[1])}" loading="${i<4?'eager':'lazy'}" draggable="false"><i class="fx" aria-hidden="true"></i><figcaption class="cap"><b>${esc(e[1])}</b><small>ED · ${String(i+1).padStart(2,'0')}</small></figcaption><button class="lensbtn" type="button" aria-label="Abrir a lente nesta foto">${lensIcon}<span>LENTE</span></button></figure>`).join('');
 const cards=$$('.card',deck);
 cards.forEach((c,i)=>$('.lensbtn',c).addEventListener('click',ev=>{ev.stopPropagation();const e=ED[i];openLens('img/'+e[0]+'.webp',e[2],e[1])}));
 function lay(drag=0){const n=cards.length;cards.forEach((c,i)=>{const k=(i-di+n)%n;let t,o=1,z=n-k,f='none';
- if(k===0)t=`translateX(${drag}px) rotate(${drag/26}deg)`;
- else if(k<=3)t=`translate(${k*10}px,${k*-12}px) scale(${1-k*.045}) rotate(${k*2.2}deg)`;
- else if(k===n-1){t='translate(-58%,10px) scale(.86) rotate(-5deg)';o=.42;z=n+1-n;f='grayscale(1) brightness(.8)'}
- else if(k===n-2){t='translate(-82%,22px) scale(.76) rotate(-9deg)';o=.22;z=0;f='grayscale(1) brightness(.7)'}
- else if(k===n-3){t='translate(-100%,32px) scale(.68) rotate(-12deg)';o=.1;z=0;f='grayscale(1) brightness(.6)'}
- else{t='translate(30px,-36px) scale(.86) rotate(6deg)';o=0}
- c.style.transform=t;c.style.opacity=o;c.style.zIndex=k>=n-3?1:z;c.style.filter=f;c.style.transition=drag?'none':'';c.classList.toggle('top',k===0)});
+ if(k===0)t=`translateX(${drag}px)`;
+ else if(k<=3){t=`translateX(${k*14+Math.min(0,drag)/12}%)`;o=[0,.55,.28,.12][k];f='grayscale(1) brightness(.85)'}
+ else if(k===n-1){t=`translateX(${drag>0?-112+drag/4:-112}%)`;o=drag>0?.6:0;z=n+1}
+ else{t='translateX(56%)';o=0}
+ c.style.transform=t;c.style.opacity=o;c.style.zIndex=z;c.style.filter=f;c.style.transition=drag?'none':'';c.classList.toggle('top',k===0)});
  $('.dcount').textContent=String(di+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')}
-function go(d){di=(di+d+cards.length)%cards.length;lay();const top=cards[di];top.classList.remove('flash');void top.offsetWidth;if(!reduce)top.classList.add('flash')}
+function go(d){di=(di+d+cards.length)%cards.length;lay()}
 $('.dnext').onclick=()=>go(1);$('.dprev').onclick=()=>go(-1);
 deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 let sx=null,dx=0,moved=false;
@@ -162,15 +160,19 @@ $('.pv-go',pv).onclick=async()=>{const go=$('.pv-go',pv),out=$('.pv-out',pv);out
   const cap=document.createElement('figcaption');cap.innerHTML='<b>Assim fica em você.</b><span>A Amanda ajusta tudo sob medida na prova.</span>';fig.appendChild(cap);
   const btn=document.createElement('button');btn.type='button';btn.className='cta';btn.textContent='Reservar minha prova';btn.onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);
   out.appendChild(fig);out.appendChild(btn);fig.scrollIntoView({behavior:'smooth',block:'center'})}
- catch(e){clearInterval(tick);const p=document.createElement('p');p.className='pv-err';p.textContent=e.message||'Não foi possível gerar a imagem agora.';out.appendChild(p)}
+ catch(e){clearInterval(tick);const p=document.createElement('p');p.className='pv-err';p.textContent='Nosso provador está atendendo muitas clientes agora. Tente novamente em alguns instantes, ou reserve uma prova no ateliê.';out.appendChild(p);const b=document.createElement('button');b.type='button';b.className='cta';b.textContent='Reservar minha prova';b.onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);out.appendChild(b)}
  go.disabled=false};
 
 /* ================= FECHAMENTO: só as luzes dos postes, fixas ================= */
 const close=$('.close'),cp=$('.cpic'),cim=$('img',cp);
-const LAMP=[[37.6,30.6,7,1],[5,40.5,2.4,.85],[11,42,2,.8],[15.5,40.5,2,.75],[20,43,1.8,.7],[25.5,44.5,1.6,.6],[2.5,52.5,4,.38],[15.5,52.5,4,.38]];
-cp.insertAdjacentHTML('beforeend',LAMP.map(l=>`<i class="glow" style="left:${l[0]}%;top:${l[1]}%;width:${l[2]*2}%;opacity:${l[3]}"></i>`).join('')+`<i class="glow streak" style="left:9%;top:66%;width:7%;height:24%;opacity:.5"></i>`);
+const LAMP=[[37.7,31.4,9,1],[49.9,40,5.5,.95],[33.4,38.2,4,.8],[52.9,35.4,4,.8],[8.9,43.6,3.4,.85],[16.8,44.8,3,.8],[22.9,45.4,3,.8]];
+cp.insertAdjacentHTML('beforeend','<i class="city" aria-hidden="true"></i>'+LAMP.map(l=>`<i class="glow" style="left:${l[0]}%;top:${l[1]}%;width:${l[2]*2}%;opacity:${l[3]}"></i>`).join(''));
 function fitClose(){const W=close.clientWidth,H=close.clientHeight,ar=(cim.naturalWidth||863)/(cim.naturalHeight||1536);let w=W,h=W/ar;if(h<H){h=H;w=H*ar}cp.style.width=w+'px';cp.style.height=h+'px'}
 new ResizeObserver(fitClose).observe(close);cim.addEventListener('load',fitClose);
-const sig=$('.sig',close);sig.innerHTML=[...'Amanda Freitas'].map((ch,i)=>`<span style="--i:${i}" aria-hidden="true">${ch===' '?'&nbsp;':ch}</span>`).join('');
+const sig=$('.sig',close);sig.innerHTML='<span class="ink" aria-hidden="true">Amanda Freitas</span><i class="pen" aria-hidden="true"></i>';
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){close.classList.add('write');o.disconnect()}},{threshold:.35}).observe(close);
 })();
+
+(()=>{const f=document.querySelectorAll('.pl .film img');if(!f.length)return;const dur=[8000,8000,13000];let i=0;
+ const step=()=>{const o=f[i];i=(i+1)%f.length;const n=f[i];n.classList.remove('on');void n.offsetWidth;n.classList.add('on');setTimeout(()=>o.classList.remove('on'),2300);setTimeout(step,dur[i])};
+ setTimeout(step,dur[0])})();

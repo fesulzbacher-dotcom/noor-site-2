@@ -18,7 +18,7 @@ const tex=new T.TextureLoader().load(TEX);tex.anisotropy=8;
 const cv=document.createElement('canvas');cv.width=cv.height=64;{const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,244,214,.95)');g.addColorStop(.2,'rgba(255,214,140,.55)');g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}
 const glowTex=new T.CanvasTexture(cv);
 let mode='plane',world=null,routes=[],spDot,t0=0;
-const N=120;
+const N=120,AMARELO=0xf6c548;
 const v3g=(lat,lon,r=1)=>{const p=(90-lat)*deg,t=(lon+180)*deg;return new T.Vector3(-r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t))};
 const v3p=(lat,lon,y=0)=>new T.Vector3(lon/180*2,y,-lat/90);
 const sprite=(s,o)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:mode==='globe',opacity:o}));m.scale.set(s,s,1);return m};
@@ -37,11 +37,11 @@ function build(){
   if(mode==='globe'){const a=v3g(SP.lat,SP.lon).normalize(),b=v3g(d.lat,d.lon).normalize(),ang=a.angleTo(b),h=.01+.26*ang/Math.PI;
    for(let k=0;k<=N;k++){const t=k/N,p=a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang)));p.multiplyScalar(1+h*Math.sin(Math.PI*t));pts.push(p)}}
   else{const a=v3p(SP.lat,SP.lon),b=v3p(d.lat,d.lon),L=a.distanceTo(b),h=.01+L*.32;for(let k=0;k<=N;k++){const t=k/N,p=a.clone().lerp(b,t);p.y=.003+h*Math.sin(Math.PI*t);pts.push(p)}}
-  const curve=new T.CatmullRomCurve3(pts),rad=d.br?.0009:(mode==='globe'?.0013:.0017);
+  const curve=new T.CatmullRomCurve3(pts),rad=mode==='globe'?.0012:.0014;
   const geo=new T.TubeGeometry(curve,N,rad,5,false);
-  const line=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xe2b866,transparent:true,opacity:.4,blending:T.AdditiveBlending,depthWrite:false}));line.geometry.setDrawRange(0,0);world.add(line);
-  // luz que viaja: três camadas com rastro que se apaga, como um LED percorrendo o fio
-  const pulse=[1,.45,.18].map((o,j)=>{const m=new T.Mesh(new T.TubeGeometry(curve,N,rad*(1.5-j*.2),5,false),new T.MeshBasicMaterial({color:0xfff2cc,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}));m.userData.o=o;m.geometry.setDrawRange(0,0);world.add(m);return m});
+  const line=new T.Mesh(geo,new T.MeshBasicMaterial({color:AMARELO,transparent:true,opacity:.38,blending:T.AdditiveBlending,depthWrite:false}));line.geometry.setDrawRange(0,0);world.add(line);
+  // LED intermitente: o mesmo fio, a mesma cor e a mesma espessura, só que aceso por trechos
+  const pulse=[new T.Mesh(geo.clone(),new T.MeshBasicMaterial({color:AMARELO,transparent:true,opacity:1,blending:T.AdditiveBlending,depthWrite:false}))];pulse[0].userData.o=1;world.add(pulse[0]);
   const dot=sprite(d.br?.02:.03,0);dot.position.copy(P(d));world.add(dot);
   routes.push({d,line,pulse,dot,end:P(d),km:km(SP,d),ph:Math.random(),sp:.1+Math.random()*.06,fl:Math.random()*10});
  });
@@ -52,7 +52,7 @@ function frame(){
  const w=box.clientWidth,h=box.clientHeight;cam.aspect=w/h;
  if(mode==='globe'){world.rotation.set(.18,Math.PI/2-(-12+180)*deg,0);const tf=Math.tan(15*deg)*2;const d=Math.max(2.3/(tf*.86),2.3/(tf*.9*cam.aspect));cam.position.set(0,0,d);cam.lookAt(0,0,0)}
  else{world.rotation.set(0,0,0);
-  const port=cam.aspect<1,cx=port?-.08:.2,cz=port?-.02:-.1,span=port?1.95:3.1,tilt=(port?62:44)*deg,tf=Math.tan(15*deg)*2;
+  const port=cam.aspect<1,cx=port?-.12:.2,cz=port?-.05:-.1,span=port?1.9:3.1,tilt=(port?82:64)*deg,tf=Math.tan(15*deg)*2;
   const d=Math.min(span/(tf*cam.aspect),port?9:2.4/(tf*.66));
   cam.position.set(cx,d*Math.sin(tilt),cz+d*Math.cos(tilt));cam.lookAt(cx,0,cz)}
  cam.updateProjectionMatrix();
@@ -72,18 +72,30 @@ function loop(now){
   const grow=reduce?1:Math.min(1,Math.max(0,(e-.2-i*.06)/1.6)),ez=1-Math.pow(1-grow,3),n=Math.floor(ez*N);
   r.line.geometry.setDrawRange(0,n*30);
   // 2) depois o LED corre pela linha, em pulsos intermitentes
-  const fl=.82+.18*Math.sin(now/900+r.fl);r.line.material.opacity=.34*fl;
+  const fl=.82+.18*Math.sin(now/900+r.fl);r.line.material.opacity=.36*fl;
   if(grow>=1&&!reduce){const p=((e*r.sp+r.ph)%1.25),head=Math.min(N,Math.floor(p*N));
-   r.pulse.forEach((m,j)=>{const len=[6,14,26][j],tail=Math.max(0,head-len),vis=p<=1.0||head<N;m.geometry.setDrawRange(tail*30,Math.max(0,head-tail)*30);m.material.opacity=m.userData.o*(p>1?Math.max(0,1-(p-1)*4):1)})}
-  else r.pulse.forEach(m=>m.geometry.setDrawRange(0,0));
+   const m=r.pulse[0],len=10,tail=Math.max(0,head-len),blink=(Math.floor(now/140+r.fl*7)%5)?1:.25;m.material.opacity=(p>1?Math.max(0,1-(p-1)*4):1)*blink;
+   r.pulse[0].geometry.setDrawRange(tail*30,Math.max(0,head-tail)*30)}
+  else r.pulse[0].geometry.setDrawRange(0,0);
   r.dot.material.opacity=grow>=1?(.55+.35*Math.abs(Math.sin(now/420+r.fl))):0;
   if(!r.d.br){const el=tags[ti++];const o=r.d.o||[0,12];if(el)el.classList.toggle('on',grow>=1&&place(el,r.end,o[1],o[0]))}
  });
  const brEl=tags[ti],spEl=tags[ti+1];
- if(brEl){const v=routes.find(r=>r.d.n==='Porto Alegre');brEl.classList.toggle('on',e>2&&place(brEl,v.end,-30,8))}
+ if(brEl)brEl.classList.remove('on')
  if(spEl){spEl.classList.toggle('on',place(spEl,spDot.position,14))}
  renderer.render(scene,cam);
 }
+// LUPA DO BRASIL: as rotas nacionais ampliadas
+(()=>{const L0=-62,T0=-9,K=7.4,W=170;const X=l=>(l-L0)*K,Y=a=>(T0-a)*K;
+ const lp=document.createElement('div');lp.className='lupa';lp.setAttribute('aria-hidden','true');
+ lp.style.backgroundImage=`url(${TEX})`;lp.style.backgroundSize=`${360*K}px ${180*K}px`;lp.style.backgroundPosition=`${-(L0+180)*K}px ${-(90-T0)*K}px`;
+ const br=D.filter(d=>d.br).concat([{n:'Rio de Janeiro',lat:-22.91,lon:-43.17,br:1},{n:'Belo Horizonte',lat:-19.92,lon:-43.94,br:1},{n:'Brasília',lat:-15.79,lon:-47.88,br:1}]);
+ const sx=X(SP.lon),sy=Y(SP.lat);
+ const arc=d=>{const x=X(d.lon),y=Y(d.lat),mx=(sx+x)/2,my=(sy+y)/2,dx=x-sx,dy=y-sy,L=Math.hypot(dx,dy),h=L*.28;return `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${(mx+dy/L*h).toFixed(1)} ${(my-dx/L*h).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`};
+ lp.innerHTML=`<svg viewBox="0 0 ${W} ${W}">${br.map((d,i)=>`<path class="b" d="${arc(d)}"/><path class="p" style="--d:${(i*.37).toFixed(2)}s" d="${arc(d)}" pathLength="100"/><circle cx="${X(d.lon).toFixed(1)}" cy="${Y(d.lat).toFixed(1)}" r="1.8"/>`).join('')}<circle class="sp" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6"/></svg>${br.map(d=>`<span style="left:${(X(d.lon)/W*100).toFixed(1)}%;top:${(Y(d.lat)/W*100).toFixed(1)}%">${d.n.replace('Florianópolis','Floripa')}</span>`).join('')}<b>BRASIL</b>`;
+ box.parentNode.appendChild(lp);
+ document.addEventListener('click',e=>{if(e.target.closest('[data-view]'))lp.classList.toggle('off',document.querySelector('[data-view="globe"]').getAttribute('aria-pressed')==='true')});
+})();
 build();new ResizeObserver(size).observe(box);size();requestAnimationFrame(loop);
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(mode===b.dataset.view)return;mode=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));build();frame()}));
 })();

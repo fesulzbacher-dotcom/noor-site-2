@@ -40,3 +40,11 @@ FUNÇÕES DO SERVIDOR (todas usam a mesma chave FAL_KEY)
 - /api/voz       voz feminina em português (fal-ai/kokoro/brazilian-portuguese, voz pf_dora)
 Se aparecer "a chave não chegou ao servidor": confira em Settings > Environment Variables se o nome é FAL_KEY
 e se Production está marcado, depois faça Redeploy. Variáveis novas só valem para deploys feitos depois delas.
+
+INTELIGÊNCIA (atualizado)
+O site agora usa o Google Gemini primeiro (gratuito para concierge, lente e voz) e o fal.ai só como reserva.
+1. Entre em aistudio.google.com/apikey com sua conta Google e clique em Create API key.
+2. Na Vercel: Settings > Environment Variables > nome GEMINI_API_KEY, cole a chave, salve.
+3. Deployments > Redeploy.
+4. Teste em /api/status e /api/status?voz
+O provador de imagem no Gemini precisa de faturamento ativo na conta Google (cerca de US$ 0,04 por imagem). Sem isso, ele tenta o fal.ai. Se nenhum responder, o site mostra uma mensagem elegante e oferece agendar a prova; nenhum erro técnico aparece para a cliente.
