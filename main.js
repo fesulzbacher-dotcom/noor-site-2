@@ -74,12 +74,15 @@ $$('.lens-ic').forEach(b=>b.innerHTML=lensIcon);
 deck.innerHTML=ED.map((e,i)=>`<figure class="card" data-i="${i}"><img src="img/${e[0]}.webp" alt="${esc(e[1])}" loading="${i<4?'eager':'lazy'}" draggable="false"><i class="fx" aria-hidden="true"></i><figcaption class="cap"><b>${esc(e[1])}</b><small>ED · ${String(i+1).padStart(2,'0')}</small></figcaption><button class="lensbtn" type="button" aria-label="Abrir a lente nesta foto">${lensIcon}<span>LENTE</span></button></figure>`).join('');
 const cards=$$('.card',deck);
 cards.forEach((c,i)=>$('.lensbtn',c).addEventListener('click',ev=>{ev.stopPropagation();const e=ED[i];openLens('img/'+e[0]+'.webp',e[2],e[1])}));
-function lay(drag=0){const n=cards.length;cards.forEach((c,i)=>{const k=(i-di+n)%n;let t,o=1,z=n-k,f='none';
- if(k===0)t=`translateX(${drag}px)`;
- else if(k<=3){t=`translateX(${k*14+Math.min(0,drag)/12}%)`;o=[0,.55,.28,.12][k];f='grayscale(1) brightness(.85)'}
- else if(k===n-1){t=`translateX(${drag>0?-112+drag/4:-112}%)`;o=drag>0?.6:0;z=n+1}
- else{t='translateX(56%)';o=0}
- c.style.transform=t;c.style.opacity=o;c.style.zIndex=z;c.style.filter=f;c.style.transition=drag?'none':'';c.classList.toggle('top',k===0)});
+function lay(drag=0){const n=cards.length,w=deck.clientWidth||300,f=Math.max(-1,Math.min(1,-drag/w));
+ const P=[[0,0,1,1],[58,-16,.93,.6],[100,-24,.86,.3],[135,-40,.8,0]],prev=[-120,36,.87,0];
+ const pose=k=>k<0?prev:P[Math.min(k,3)];
+ cards.forEach((c,i)=>{let k=(i-di+n)%n;if(k>n/2)k-=n;
+  const t=k-Math.max(0,f)+Math.max(0,-f)*0,kk=Math.floor(t),fr=t-kk,A=pose(kk),B=pose(kk+1),m=j=>A[j]+(B[j]-A[j])*fr;
+  const x=k===0&&drag?drag/w*100:m(0),ang=k===0&&drag?Math.min(0,drag/w*30):m(1);
+  c.style.transform=`translateX(${x}%) rotateY(${ang}deg) scale(${m(2)})`;
+  c.style.opacity=k===0&&drag<0?1:m(3);c.style.zIndex=k===0?20:k>0?10-k:1;c.style.filter=k===0?'none':'grayscale(1) brightness(.9)';
+  c.style.transition=drag?'none':'';c.classList.toggle('top',k===0)});
  $('.dcount').textContent=String(di+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')}
 function go(d){di=(di+d+cards.length)%cards.length;lay()}
 $('.dnext').onclick=()=>go(1);$('.dprev').onclick=()=>go(-1);
@@ -109,7 +112,7 @@ function show(i){
 show(0);
 
 /* ================= ANTES DO SIM: uma tela, cinco capítulos ================= */
-const CH=[['I · O encontro','Primeiro, a conversa.','Sobre você, o lugar, a hora do sim. A Amanda escuta antes de desenhar.'],['II · A primeira prova','O vestido encontra o corpo.','Cada ajuste é marcado à mão, no manequim e em você.'],['III · O laço','Os detalhes que só você vai sentir.','Amarrações, forros e acabamentos pensados para o dia inteiro.'],['IV · A véspera','Vestido e beleza, juntos.','Na última prova, maquiagem e cabelo encontram o vestido no ateliê.'],['V · O sim','Vestir com a Amanda.','No dia, a equipe cuida do fechamento e da cauda. A própria Amanda pode vestir você, onde estiver.']];
+const CH=[['I · O ateliê','Primeiro, a conversa.','Sobre você, o lugar, a hora do sim. Depois vêm o desenho e a prova, com cada ajuste marcado à mão.'],['II · Os detalhes','O que só você vai sentir.','Amarrações, forros e acabamentos pensados para o dia inteiro. Na última prova, a beleza encontra o vestido.'],['III · O sim','Vestir com a Amanda.','No dia, a equipe cuida do fechamento e da cauda. A própria Amanda pode vestir você, onde estiver.']];
 const sim=$('.sim2'),sp=$$('.sim-pics img',sim),card=$('.sim-card',sim),tabs=$('.sim-tabs',sim);let si=0,simAuto=true,simT=0;
 tabs.innerHTML=CH.map((c,i)=>`<button type="button" role="tab" aria-selected="${i===0}"><b></b><span>${c[0].split(' · ')[0]}</span></button>`).join('');
 function chap(i){si=(i+CH.length)%CH.length;sp.forEach((p,k)=>p.classList.toggle('on',k===si));$$('button',tabs).forEach((b,k)=>{b.setAttribute('aria-selected',String(k===si));b.classList.remove('run');if(k===si&&simAuto&&!reduce){void b.offsetWidth;b.classList.add('run')}});
@@ -173,6 +176,6 @@ const sig=$('.sig',close);sig.innerHTML='<span class="ink" aria-hidden="true">Am
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){close.classList.add('write');o.disconnect()}},{threshold:.35}).observe(close);
 })();
 
-(()=>{const f=document.querySelectorAll('.pl .film img');if(!f.length)return;const dur=[8000,8000,13000];let i=0;
+(()=>{const f=document.querySelectorAll('.pl .film img');if(!f.length)return;const dur=[13000,8000,8000];let i=0;
  const step=()=>{const o=f[i];i=(i+1)%f.length;const n=f[i];n.classList.remove('on');void n.offsetWidth;n.classList.add('on');setTimeout(()=>o.classList.remove('on'),2300);setTimeout(step,dur[i])};
  setTimeout(step,dur[0])})();

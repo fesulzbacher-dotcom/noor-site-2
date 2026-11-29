@@ -100,6 +100,7 @@ function wav(pcm, rate = 24000) {
   return Buffer.concat([h, pcm]);
 }
 export async function voz(texto) {
+  texto = String(texto).replace(/\bNOOR\b|\bNoor\b/g, 'Nur').replace(/"/g, '');
   const falhas = [];
   if (geminiKey()) {
     const voice = process.env.GEMINI_VOZ || 'Aoede';

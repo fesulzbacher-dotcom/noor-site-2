@@ -37,11 +37,15 @@ function build(){
   if(mode==='globe'){const a=v3g(SP.lat,SP.lon).normalize(),b=v3g(d.lat,d.lon).normalize(),ang=a.angleTo(b),h=.01+.26*ang/Math.PI;
    for(let k=0;k<=N;k++){const t=k/N,p=a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang)));p.multiplyScalar(1+h*Math.sin(Math.PI*t));pts.push(p)}}
   else{const a=v3p(SP.lat,SP.lon),b=v3p(d.lat,d.lon),L=a.distanceTo(b),h=.01+L*.32;for(let k=0;k<=N;k++){const t=k/N,p=a.clone().lerp(b,t);p.y=.003+h*Math.sin(Math.PI*t);pts.push(p)}}
-  const curve=new T.CatmullRomCurve3(pts),rad=mode==='globe'?.0012:.0014;
+  const curve=new T.CatmullRomCurve3(pts),rad=mode==='globe'?.0012:.0014,L=curve.getLength();
   const geo=new T.TubeGeometry(curve,N,rad,5,false);
-  const line=new T.Mesh(geo,new T.MeshBasicMaterial({color:AMARELO,transparent:true,opacity:.38,blending:T.AdditiveBlending,depthWrite:false}));line.geometry.setDrawRange(0,0);world.add(line);
-  // LED intermitente: o mesmo fio, a mesma cor e a mesma espessura, só que aceso por trechos
-  const pulse=[new T.Mesh(geo.clone(),new T.MeshBasicMaterial({color:AMARELO,transparent:true,opacity:1,blending:T.AdditiveBlending,depthWrite:false}))];pulse[0].userData.o=1;world.add(pulse[0]);
+  // fio de LED: tracinhos que acendem e apagam de verdade, sem nada viajando
+  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   uniforms:{uT:{value:0},uA:{value:0},uN:{value:Math.max(14,Math.round(L*90))},uS:{value:Math.random()*100},uC:{value:new T.Color(AMARELO)}},
+   vertexShader:'varying float vU;void main(){vU=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+   fragmentShader:'uniform float uT,uA,uN,uS;uniform vec3 uC;varying float vU;float h(float n){return fract(sin(n)*43758.5453);}void main(){float p=vU*uN;float id=floor(p);float seg=step(.18,fract(p))*step(fract(p),.82);float tick=floor(uT*7.0+h(id+uS)*7.0);float on=step(.42,h(id*1.7+uS+tick*3.1));float wave=.5+.5*sin(uT*2.2-vU*9.0+uS);float a=seg*(.16+.84*on*(.55+.45*wave));gl_FragColor=vec4(uC,a*uA);}'});
+  const line=new T.Mesh(geo,mat);world.add(line);
+  const pulse=[];
   const dot=sprite(d.br?.02:.03,0);dot.position.copy(P(d));world.add(dot);
   routes.push({d,line,pulse,dot,end:P(d),km:km(SP,d),ph:Math.random(),sp:.1+Math.random()*.06,fl:Math.random()*10});
  });
@@ -68,15 +72,8 @@ function loop(now){
  spDot.material.opacity=.7+.3*Math.sin(now/300);
  const tags=[...tagsEl.children];let ti=0;
  routes.forEach((r,i)=>{
-  // 1) as linhas nascem juntas em São Paulo
-  const grow=reduce?1:Math.min(1,Math.max(0,(e-.2-i*.06)/1.6)),ez=1-Math.pow(1-grow,3),n=Math.floor(ez*N);
-  r.line.geometry.setDrawRange(0,n*30);
-  // 2) depois o LED corre pela linha, em pulsos intermitentes
-  const fl=.82+.18*Math.sin(now/900+r.fl);r.line.material.opacity=.36*fl;
-  if(grow>=1&&!reduce){const p=((e*r.sp+r.ph)%1.25),head=Math.min(N,Math.floor(p*N));
-   const m=r.pulse[0],len=10,tail=Math.max(0,head-len),blink=(Math.floor(now/140+r.fl*7)%5)?1:.25;m.material.opacity=(p>1?Math.max(0,1-(p-1)*4):1)*blink;
-   r.pulse[0].geometry.setDrawRange(tail*30,Math.max(0,head-tail)*30)}
-  else r.pulse[0].geometry.setDrawRange(0,0);
+  const grow=reduce?1:Math.min(1,Math.max(0,(e-.2-i*.05)/1.2));
+  r.line.material.uniforms.uA.value=grow;r.line.material.uniforms.uT.value=reduce?0:e;
   r.dot.material.opacity=grow>=1?(.55+.35*Math.abs(Math.sin(now/420+r.fl))):0;
   if(!r.d.br){const el=tags[ti++];const o=r.d.o||[0,12];if(el)el.classList.toggle('on',grow>=1&&place(el,r.end,o[1],o[0]))}
  });
