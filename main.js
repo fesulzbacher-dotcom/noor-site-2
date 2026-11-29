@@ -104,9 +104,9 @@ const flow=$('.flow'),ans=[];
 const PH={'Estrutura e presença':'um corset que desenha a silhueta','Leveza e movimento':'sedas que se movem com você','Bordados e brilho':'bordados que acendem com a luz','Marfim e tons claros':'em marfim','Preto e tons profundos':'em preto profundo','Cor e personalidade':'em cor e personalidade','Meu casamento':'Para o seu casamento','Uma celebração':'Para a sua celebração','Um evento especial':'Para o seu evento'};
 function show(i){
  const pr=`<div class="prog">${[0,1,2,3].map(k=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`;
- if(i<3){const q=Q[i];flow.innerHTML=`<div class="step on"><span class="eye">PRIMEIRA LUZ · ${q.e}</span><h2>${q.h}</h2><div class="opts">${q.o.map(o=>`<button class="opt" type="button">${o}</button>`).join('')}</div>${pr}${i?'<button class="back" type="button">‹ voltar</button>':''}</div>`;
+ if(i<3){const q=Q[i];flow.innerHTML=`<div class="step on"><span class="eye">02 · Primeira Luz · ${q.e}</span><h2>${q.h}</h2><div class="opts">${q.o.map(o=>`<button class="opt" type="button">${o}</button>`).join('')}</div>${pr}${i?'<button class="back" type="button">‹ voltar</button>':''}</div>`;
   $$('.opt',flow).forEach(b=>b.onclick=()=>{ans[i]=b.textContent;show(i+1)});const bk=$('.back',flow);if(bk)bk.onclick=()=>show(i-1)}
- else{flow.innerHTML=`<div class="step on"><span class="eye">PRIMEIRA LUZ · A SUA IDEIA</span><h2>Ponto a ponto. <em>Feito para você.</em></h2><p class="sum">${PH[ans[0]]}, ${PH[ans[1]]}, ${PH[ans[2]]}. É assim que a Amanda começa a desenhar.</p><button class="cta" type="button">Reservar minha visita</button>${pr}<button class="back" type="button">‹ refazer</button></div>`;
+ else{flow.innerHTML=`<div class="step on"><span class="eye">02 · Primeira Luz · a sua ideia</span><h2>Ponto a ponto. <em>Feito para você.</em></h2><p class="sum">${PH[ans[0]]}, ${PH[ans[1]]}, ${PH[ans[2]]}. É assim que a Amanda começa a desenhar.</p><button class="cta" type="button">Reservar minha visita</button>${pr}<button class="back" type="button">‹ refazer</button></div>`;
   $('.cta',flow).onclick=()=>window.NoorAgenda(ans[0]);$('.back',flow).onclick=()=>show(0)}
 }
 show(0);
@@ -204,14 +204,14 @@ function show(l){const L=LINES[l];tabs.forEach((b,i)=>b.setAttribute('aria-selec
  rail.innerHTML=L.pecas.map((p,i)=>`<figure class="wc-card"><div class="wc-pic"><img src="${p.img}" alt="${esc(p.t)}" loading="lazy" draggable="false"><span class="wc-sig" aria-hidden="true">NOOR</span>
   <svg class="wc-ana" viewBox="0 0 100 133.3" preserveAspectRatio="none" aria-hidden="true">${p.ana.map(a=>{const R=a[3]?a[3]==='r':a[0]<50,dy=a[4]??-6,y=a[1]*1.333,lx=R?a[0]+12:a[0]-12,ly=(a[1]+dy)*1.333;return `<g><circle cx="${a[0]}" cy="${y}" r=".9"/><polyline points="${a[0]},${y} ${lx},${ly}"/></g>`}).join('')}</svg>
   ${p.ana.map(a=>{const R=a[3]?a[3]==='r':a[0]<50,lx=R?a[0]+12:a[0]-12;return `<span class="wc-lab ${R?'r':'l'}" style="left:${lx}%;top:${a[1]+(a[4]??-6)}%">${esc(a[2])}</span>`}).join('')}
-  </div><figcaption><b>${esc(p.t)}</b><span><button type="button" class="wc-anab" aria-pressed="false">Anatomia</button><button type="button" class="wc-lens" aria-label="Lente em ${esc(p.t)}">${lensIcon}</button></span></figcaption></figure>`).join('');
+  </div><figcaption><b>${esc(p.t)}</b><span><button type="button" class="wc-lens" aria-label="Lente em ${esc(p.t)}">${lensIcon}</button></span></figcaption></figure>`).join('');
  $$('.wc-card',rail).forEach((c,i)=>{const p=L.pecas[i];
-  $('.wc-anab',c).onclick=()=>{const on=!c.classList.contains('ana');c.classList.toggle('ana',on);$('.wc-anab',c).setAttribute('aria-pressed',String(on))};
   $('.wc-lens',c).onclick=()=>openLens(p.img,p.spots,p.t)});
  rail.scrollLeft=0}
 tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
-// a anatomia acende sozinha a primeira vez que a seção aparece
-new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){const c=$('.wc-card',rail);if(c){c.classList.add('ana');$('.wc-anab',c).setAttribute('aria-pressed','true')}o.disconnect()}},{threshold:.45}).observe(rail);
+// a anatomia acende sozinha na peça que está à vista
+const anaObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('ana',e.isIntersecting)),{root:rail,threshold:.6});
+const wireAna=()=>$$('.wc-card',rail).forEach(c=>anaObs.observe(c));wireAna();tabs.forEach(b=>b.addEventListener('click',()=>setTimeout(wireAna,30)));
 })();
 /* ================= BOLSAS ================= */
 (()=>{const bs=$('.bg2');if(!bs)return;
@@ -261,6 +261,6 @@ show(0);new IntersectionObserver(es=>{clearInterval(jt);if(es[0].isIntersecting&
 })();
 })();
 
-(()=>{const f=document.querySelectorAll('.pl .film img');if(!f.length)return;const dur=[13000,8000,8000];let i=0;
+(()=>{const f=document.querySelectorAll('.pl .film img');if(f.length<2)return;const dur=[13000,8000,8000];let i=0;
  const step=()=>{const o=f[i];i=(i+1)%f.length;const n=f[i];n.classList.remove('on');void n.offsetWidth;n.classList.add('on');setTimeout(()=>o.classList.remove('on'),2300);setTimeout(step,dur[i])};
  setTimeout(step,dur[0])})();
