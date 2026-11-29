@@ -124,10 +124,14 @@ export async function vozEdge(texto, voz = process.env.EDGE_VOZ || 'pt-BR-Thalit
     return b;
   };
   const opts = { rate: curto ? '-12%' : '-10%', pitch: '-3Hz', volume: '-12%' };
-  // "Noor" em inglês soa como "Nur" com o r audível
-  const ssml = curto ? '<lang xml:lang="en-US">Noor.</lang>' : esc.replace(/\bNur\b/g, '<lang xml:lang="en-US">Noor</lang>');
+  // em espanhol o r de "Nur" sai curto e audível, como deve ser
+  const ssml = curto ? '<lang xml:lang="es-ES">Nur.</lang>' : esc.replace(/\bNur\b/g, '<lang xml:lang="es-ES">Nur</lang>');
   let b;
-  try { b = await fala(ssml, opts); } catch (e) { b = await fala(curto ? 'Noor.' : esc, opts); }
+  try { b = await fala(ssml, opts); }
+  catch (e) {
+    if (curto) { const sv = voz; voz = 'es-ES-ElviraNeural'; try { b = await fala('Nur.', opts); } finally { voz = sv; } }
+    else b = await fala(esc, opts);
+  }
   return { audio: 'data:audio/mpeg;base64,' + b.toString('base64'), fonte: 'microsoft ' + voz };
 }
 

@@ -752,8 +752,10 @@ body.lock .pages{overflow:hidden}
 /* a casa e o encerramento ocupam a página inteira com a foto até o topo */
 .pages>.casa{display:flex;align-items:flex-end}
 .pages>.close{min-height:0!important}
-.close .cpic{top:0!important;left:0!important;transform:none!important;width:100%!important;height:100%!important}
-.close .cpic img{object-fit:cover}
 /* WhatsApp: logo clássico redondo, em marfim sobre vidro escuro */
 .wa{width:50px!important;height:50px!important;background:rgba(12,10,8,.32)!important;border:1px solid rgba(255,236,200,.38)!important;color:#f6ead2!important}
 .wa svg{width:26px!important;height:26px!important}
+
+/* WhatsApp do mesmo tamanho da bola da concierge */
+.wa{width:62px!important;height:62px!important;right:calc(max(10px,env(safe-area-inset-right)) + 13px)!important;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 96px)!important;border-radius:50%!important}
+.wa svg{width:30px!important;height:30px!important}
