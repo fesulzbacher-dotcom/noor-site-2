@@ -188,30 +188,9 @@ function fitClose(){const W=close.clientWidth,H=close.clientHeight,ar=(cim.natur
 new ResizeObserver(fitClose).observe(close);cim.addEventListener('load',fitClose);
 const sig=$('.sig',close);sig.innerHTML='<span class="ink" aria-hidden="true">Amanda Freitas</span><i class="pen" aria-hidden="true"></i>';
 new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){close.classList.add('write');o.disconnect()}},{threshold:.35}).observe(close);
-/* ================= VITRINES: Joalheria, Bolsas e Western no mesmo padrão de página inteira ================= */
-(()=>{
+/* ================= WESTERN COUTURE ================= */
+(()=>{const wc=$('.wc');if(!wc)return;
 const S=(x,y,t,d,tags)=>({x,y,t,d,tags});
-const J=[
- {k:'esmeralda',n:'Asas de Esmeralda',tipo:'Colar de alta joalheria',d:'Duas asas de diamantes que se encontram numa esmeralda em gota, como um voo que pousa no colo.',spec:['Esmeralda em lapidação gota','Diamantes redondos e baguetes','Ouro rosé','Pendente de diamante'],
-  spots:[S(51,61,'Esmeralda gota','Verde profundo em lapidação pera, presa por garras finas.',['ESMERALDA']),S(74,47,'Asas cravejadas','Fileiras de diamantes que se abrem como penas.',['PAVÉ','DIAMANTES']),S(68,58,'Baguetes','Diamantes retangulares que dão ritmo às asas.',['BAGUETE']),S(51,81,'Gota final','Um diamante pera que balança abaixo da esmeralda.',['DIAMANTE']),S(13,40,'Ouro rosé','Estrutura em ouro rosé que abraça o pescoço.',['OURO ROSÉ'])]},
- {k:'gota',n:'Gota de Luz',tipo:'Colar e brincos',d:'Um fio de luz que se cruza no colo e solta uma gota de diamante. Os brincos repetem o mesmo gesto.',spec:['Diamante em lapidação gota','Aro cravejado','Ouro rosé polido','Brincos combinando'],
-  spots:[S(51,78,'Gota de diamante','Pendente em lapidação pera que capta toda a luz.',['DIAMANTE']),S(52,70,'Laço cruzado','O aro se cruza sobre si, leve e fluido.',['DESENHO']),S(75,57,'Aro cravejado','Diamantes alinhados ao longo do colar.',['PAVÉ']),S(20,13,'Brinco espiral','Uma espiral cravejada que acompanha o lóbulo.',['BRINCO']),S(20,20,'Gota do brinco','A mesma gota do colar, em escala menor.',['CONJUNTO'])]},
- {k:'perola',n:'Pérola Imperial',tipo:'Colar e brincos',d:'Dois fios de pérolas presos por folhas de diamante, com uma pérola em gota ao centro. Clássico, para durar gerações.',spec:['Pérolas em fio duplo','Pérola gota central','Folhas cravejadas','Ouro rosé'],
-  spots:[S(51,77,'Pérola gota','Pérola de brilho acetinado pendendo das folhas.',['PÉROLA']),S(50,62,'Folhas de diamante','Folhagem cravejada que une os dois fios.',['PAVÉ']),S(20,56,'Fio duplo','Duas voltas de pérolas uniformes.',['PÉROLAS']),S(19,12,'Brinco folha','Folha cravejada com pérola gota.',['BRINCO'])]}
-];
-const B=[
- ['degrau','Degrau','dia','Camurça caramelo e couro',[S(57,57,'Recorte em degrau','A camurça encontra o couro num corte arquitetônico, marcado por vivo fino.',['RECORTE','COURO']),S(40,48,'Camurça caramelo','Toque aveludado, cor de café com leite ao sol.',['CAMURÇA']),S(68,30,'Alça ajustável','Passante de couro que regula a altura no ombro.',['AJUSTE']),S(75,78,'Base em couro','Couro liso que protege e dá forma à bolsa.',['ESTRUTURA'])]],
- ['eclipse','Eclipse','dia','Couro marfim e verde floresta',[S(62,60,'Painel marfim','Um disco de couro claro, como a lua sobre a floresta.',['COURO','MARFIM']),S(20,62,'Lateral esculpida','Volume verde moldado em curva contínua.',['ESCULTURA']),S(40,28,'Zíper dourado','Fecho metálico escondido no contorno.',['METAL']),S(60,10,'Alça','Alça marfim pespontada, firme na mão.',['PESPONTO'])]],
- ['indigo','Índigo','dia','Tecelagem azul e couro preto',[S(55,73,'Tecelagem índigo','Fios azul cobalto, preto e prata trançados em diagonal.',['TRAMA','ÍNDIGO']),S(17,83,'Terminal de couro','Laterais em couro preto que estruturam o cilindro.',['COURO']),S(70,40,'Fivela','Fivela metálica para regular a alça.',['METAL']),S(75,58,'Fecho','Zíper discreto ao longo do topo.',['FECHO'])]],
- ['tulipa','Tulipa','dia','Couro mostarda, forro bordô',[S(35,60,'Gomos','Painéis costurados que desenham uma flor fechada.',['VOLUME']),S(52,48,'Cordão','Fechamento em cordão com terminais de couro.',['CORDÃO']),S(45,22,'Forro bordô','Camurça vinho que aparece ao abrir.',['FORRO']),S(82,85,'Alça longa','Para usar transversal, com as mãos livres.',['TRANSVERSAL'])]],
- ['onda','Onda','dia','Linho lilás e moldura de madeira',[S(45,45,'Relevo de ondas','Ondas em alto relevo, costuradas à mão sobre o linho.',['RELEVO','À MÃO']),S(55,23,'Moldura de madeira','Fecho em madeira nobre polida com trava dourada.',['MADEIRA']),S(25,60,'Linho lilás','Trama aparente em tom de lavanda.',['LINHO']),S(60,85,'Alça ameixa','Couro ameixa que contrasta com o lilás.',['COURO'])]],
- ['no','Nó','dia','Couro azul tempestade',[S(68,48,'Torção','A alça se enrola sobre o corpo num nó macio.',['NÓ','COURO']),S(60,73,'Prega diagonal','Uma dobra que segue o movimento do corpo.',['DRAPEADO']),S(52,15,'Alça larga','Larga e confortável, assenta no ombro.',['CONFORTO'])]],
- ['bordeaux','Bordeaux','dia','Camurça vinho e couro',[S(40,52,'Camurça vinho','Cor de vinho envelhecido, toque profundo.',['CAMURÇA']),S(65,58,'Recorte curvo','Uma linha em couro que atravessa a frente.',['RECORTE']),S(48,25,'Alça vazada','Alça de mão recortada no próprio couro.',['ALÇA']),S(82,70,'Cantoneiras','Couro nas pontas para proteger e desenhar.',['ACABAMENTO'])]],
- ['infinito','Infinito Cacau','noite','Couro cacau, ouro e pérolas',[S(52,37,'Fecho infinito','Laço do infinito em ouro cravejado de cristais.',['OURO','CRISTAIS']),S(20,62,'Pingente','Franjas de correntes douradas com o símbolo da casa.',['FRANJA']),S(45,60,'Folhas de pérolas','Folhagem em couro texturizado contornada por pérolas.',['PÉROLAS','BORDADO']),S(63,72,'Filete dourado','Uma onda de metal que separa o liso do bordado.',['METAL']),S(21,88,'Pés dourados','Pequenos apoios que protegem a base.',['DETALHE'])]],
- ['champagne','Champagne','noite','Cetim champagne e cristais',[S(60,48,'Cristal central','Cristal em lapidação esmeralda abraçado por pavé.',['CRISTAL']),S(35,20,'Alça cravejada','Arco dourado coberto de pedras.',['PAVÉ']),S(22,52,'Pingente de pérola','Pérola com franja de gotas de cristal.',['PÉROLA']),S(40,70,'Pregas de cetim','Cetim drapeado em leque sob a aba.',['CETIM']),S(20,84,'Franja de cristais','Gotas que se movem a cada passo.',['MOVIMENTO'])]],
- ['escultura','Escultura','dia','Couro bordô e aço',[S(68,32,'Alça de aço','Um arco de metal escovado que vira escultura.',['METAL']),S(40,60,'Faixas cruzadas','Couro bordô que se envolve em camadas.',['COURO','ESCULTURA']),S(52,48,'Pesponto','Costura tom sobre tom que acompanha as curvas.',['PESPONTO'])]],
- ['perola','Pérola','noite','Madrepérola e ouro',[S(50,58,'Madrepérola','Lâminas de madrepérola com brilho iridescente.',['MADREPÉROLA']),S(51,21,'Botão de cristal','Flor de pavé com cristal facetado ao centro.',['CRISTAL']),S(25,55,'Lâminas douradas','Ouro polido que desenha uma concha em movimento.',['OURO']),S(72,40,'Pavé','Faixa cravejada que contorna a forma.',['PAVÉ'])]]
-];
 const LINES=[
  {nome:'NOOR · Raízes',sub:'Western Heritage · luxo atemporal',lead:'Marrom cacau profundo, para quem leva a estrada no sangue.',
   pal:['#4E3328','#73523F','#33241F','#A99470','#E4D8C5'],
@@ -232,28 +211,65 @@ const LINES=[
     spots:[S(43,28,'Rosácea','Flor de cristal que ilumina o cano.',['CRISTAL']),S(40,40,'Arabescos','Fios dourados contornando microcristais em movimento.',['BORDADO','FIO DOURADO']),S(27,56,'Filete','Vivo metálico que desenha a costura lateral.',['ACABAMENTO']),S(52,74,'Biqueira','Bico fino com folhagem cravejada.',['MICROCRISTAIS']),S(22,74,'Salto','Madeira natural empilhada, acabamento acetinado.',['MADEIRA'])]}
   ]}
 ];
-function vitrine(sec,items,groups){if(!sec)return;
- sec.insertAdjacentHTML('afterbegin','<div class="vt-back" aria-hidden="true"><img alt=""></div>');
- const back=$('.vt-back img',sec),fig=$('.vt-fig',sec),img=$('.vt-fig img',fig),rail=$('.vt-rail',sec),tabs=$('.vt-tabs',sec);let cur=0,list=items.map((_,i)=>i),auto=0;
- $('.vt-lens',fig).innerHTML=lensIcon;
- function draw(){rail.innerHTML=list.map(i=>`<button type="button" aria-label="${esc(items[i].n)}" data-i="${i}"><img src="${items[i].t}" alt="" loading="lazy"></button>`).join('');
-  $$('button',rail).forEach(b=>b.onclick=()=>{clearInterval(auto);show(+b.dataset.i)})}
- function show(i){cur=i;const it=items[i];fig.classList.remove('in');void fig.offsetWidth;img.src=it.img;img.alt=it.n;back.src=it.img;fig.classList.add('in');
-  $('.vt-info small',sec).textContent=it.sub;$('.vt-info h3',sec).textContent=it.n;$('.vt-info p',sec).textContent=it.d;
-  $$('button',rail).forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===i)));const on=$(`button[data-i="${i}"]`,rail);if(on)on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
- fig.onclick=()=>{clearInterval(auto);const it=items[cur];openLens(it.img,it.spots,it.n)};
- let sx=null;fig.addEventListener('pointerdown',e=>sx=e.clientX);fig.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50){clearInterval(auto);const k=list.indexOf(cur),n=list[(k+(e.clientX<sx?1:-1)+list.length)%list.length];show(n);fig.dataset.sw=1;setTimeout(()=>delete fig.dataset.sw,60)}sx=null});
- fig.addEventListener('click',e=>{if(fig.dataset.sw)e.stopImmediatePropagation()},true);
- if(groups&&tabs){tabs.innerHTML=groups.map((g,k)=>`<button type="button" aria-selected="${k===0}">${esc(g[0])}</button>`).join('');
-  $$('button',tabs).forEach((b,k)=>b.onclick=()=>{clearInterval(auto);$$('button',tabs).forEach(x=>x.setAttribute('aria-selected',String(x===b)));list=items.map((_,i)=>i).filter(i=>groups[k][1](items[i]));draw();show(list[0])})}
- else if(tabs)tabs.remove();
- draw();show(0);
- new IntersectionObserver(es=>{clearInterval(auto);if(es[0].isIntersecting&&!reduce)auto=setInterval(()=>{const k=list.indexOf(cur);show(list[(k+1)%list.length])},8000)},{threshold:.6}).observe(sec);
-}
-vitrine($('#joalheria'),J.map(j=>({img:'img/j-'+j.k+'.webp',t:'img/j-'+j.k+'-t.webp',n:j.n,sub:j.tipo,d:j.d,spots:j.spots})));
-vitrine($('#bolsas'),B.map(b=>({img:'img/b-'+b[0]+'.webp',t:'img/b-'+b[0]+'-t.webp',n:b[1],sub:b[3],d:'',k:b[2],spots:b[4]})),[['Todas',()=>1],['Dia',x=>x.k==='dia'],['Noite',x=>x.k==='noite']]);
-const WI=[];LINES.forEach((L,li)=>L.pecas.forEach(p=>WI.push({img:p.img,t:p.img,n:p.t,sub:L.nome+' · '+L.sub,d:L.lead,spots:p.spots,l:li})));
-vitrine($('#western'),WI,[['Raízes',x=>x.l===0],['Aurora',x=>x.l===1]]);
+const tabs=$$('.wc-tabs button',wc),rail=$('.wc-rail',wc);
+function show(l){const L=LINES[l];tabs.forEach((b,i)=>b.setAttribute('aria-selected',String(i===l)));wc.dataset.l=l;
+ $('.wc-sub',wc).textContent=L.sub;$('.wc-name',wc).textContent=L.nome;$('.wc-lead',wc).textContent=L.lead;$('.wc-txt',wc).textContent=L.txt;
+ $('.wc-pal',wc).innerHTML=L.pal.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('');
+ rail.innerHTML=L.pecas.map((p,i)=>`<figure class="wc-card"><div class="wc-pic"><img src="${p.img}" alt="${esc(p.t)}" loading="lazy" draggable="false"><span class="wc-sig" aria-hidden="true">NOOR</span>
+  <svg class="wc-ana" viewBox="0 0 100 133.3" preserveAspectRatio="none" aria-hidden="true">${p.ana.map(a=>{const R=a[3]?a[3]==='r':a[0]<50,dy=a[4]??-6,y=a[1]*1.333,lx=R?a[0]+12:a[0]-12,ly=(a[1]+dy)*1.333;return `<g><circle cx="${a[0]}" cy="${y}" r=".9"/><polyline points="${a[0]},${y} ${lx},${ly}"/></g>`}).join('')}</svg>
+  ${p.ana.map(a=>{const R=a[3]?a[3]==='r':a[0]<50,lx=R?a[0]+12:a[0]-12;return `<span class="wc-lab ${R?'r':'l'}" style="left:${lx}%;top:${a[1]+(a[4]??-6)}%">${esc(a[2])}</span>`}).join('')}
+  </div><figcaption><b>${esc(p.t)}</b><span><button type="button" class="wc-lens" aria-label="Lente em ${esc(p.t)}">${lensIcon}</button></span></figcaption></figure>`).join('');
+ $$('.wc-card',rail).forEach((c,i)=>{const p=L.pecas[i];
+  $('.wc-lens',c).onclick=()=>openLens(p.img,p.spots,p.t);$('.wc-pic',c).onclick=()=>openLens(p.img,p.spots,p.t)});
+ rail.scrollLeft=0}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+// os detalhes aparecem só ao tocar na lupa (lente)
+})();
+/* ================= BOLSAS ================= */
+(()=>{const bs=$('.bg2');if(!bs)return;
+const S=(x,y,t,d,tags)=>({x,y,t,d,tags});
+const B=[
+ ['degrau','Degrau','dia','Camurça caramelo e couro',[S(57,57,'Recorte em degrau','A camurça encontra o couro num corte arquitetônico, marcado por vivo fino.',['RECORTE','COURO']),S(40,48,'Camurça caramelo','Toque aveludado, cor de café com leite ao sol.',['CAMURÇA']),S(68,30,'Alça ajustável','Passante de couro que regula a altura no ombro.',['AJUSTE']),S(75,78,'Base em couro','Couro liso que protege e dá forma à bolsa.',['ESTRUTURA'])]],
+ ['eclipse','Eclipse','dia','Couro marfim e verde floresta',[S(62,60,'Painel marfim','Um disco de couro claro, como a lua sobre a floresta.',['COURO','MARFIM']),S(20,62,'Lateral esculpida','Volume verde moldado em curva contínua.',['ESCULTURA']),S(40,28,'Zíper dourado','Fecho metálico escondido no contorno.',['METAL']),S(60,10,'Alça','Alça marfim pespontada, firme na mão.',['PESPONTO'])]],
+ ['indigo','Índigo','dia','Tecelagem azul e couro preto',[S(55,73,'Tecelagem índigo','Fios azul cobalto, preto e prata trançados em diagonal.',['TRAMA','ÍNDIGO']),S(17,83,'Terminal de couro','Laterais em couro preto que estruturam o cilindro.',['COURO']),S(70,40,'Fivela','Fivela metálica para regular a alça.',['METAL']),S(75,58,'Fecho','Zíper discreto ao longo do topo.',['FECHO'])]],
+ ['tulipa','Tulipa','dia','Couro mostarda, forro bordô',[S(35,60,'Gomos','Painéis costurados que desenham uma flor fechada.',['VOLUME']),S(52,48,'Cordão','Fechamento em cordão com terminais de couro.',['CORDÃO']),S(45,22,'Forro bordô','Camurça vinho que aparece ao abrir.',['FORRO']),S(82,85,'Alça longa','Para usar transversal, com as mãos livres.',['TRANSVERSAL'])]],
+ ['onda','Onda','dia','Linho lilás e moldura de madeira',[S(45,45,'Relevo de ondas','Ondas em alto relevo, costuradas à mão sobre o linho.',['RELEVO','À MÃO']),S(55,23,'Moldura de madeira','Fecho em madeira nobre polida com trava dourada.',['MADEIRA']),S(25,60,'Linho lilás','Trama aparente em tom de lavanda.',['LINHO']),S(60,85,'Alça ameixa','Couro ameixa que contrasta com o lilás.',['COURO'])]],
+ ['no','Nó','dia','Couro azul tempestade',[S(68,48,'Torção','A alça se enrola sobre o corpo num nó macio.',['NÓ','COURO']),S(60,73,'Prega diagonal','Uma dobra que segue o movimento do corpo.',['DRAPEADO']),S(52,15,'Alça larga','Larga e confortável, assenta no ombro.',['CONFORTO'])]],
+ ['bordeaux','Bordeaux','dia','Camurça vinho e couro',[S(40,52,'Camurça vinho','Cor de vinho envelhecido, toque profundo.',['CAMURÇA']),S(65,58,'Recorte curvo','Uma linha em couro que atravessa a frente.',['RECORTE']),S(48,25,'Alça vazada','Alça de mão recortada no próprio couro.',['ALÇA']),S(82,70,'Cantoneiras','Couro nas pontas para proteger e desenhar.',['ACABAMENTO'])]],
+ ['infinito','Infinito Cacau','noite','Couro cacau, ouro e pérolas',[S(52,37,'Fecho infinito','Laço do infinito em ouro cravejado de cristais.',['OURO','CRISTAIS']),S(20,62,'Pingente','Franjas de correntes douradas com o símbolo da casa.',['FRANJA']),S(45,60,'Folhas de pérolas','Folhagem em couro texturizado contornada por pérolas.',['PÉROLAS','BORDADO']),S(63,72,'Filete dourado','Uma onda de metal que separa o liso do bordado.',['METAL']),S(21,88,'Pés dourados','Pequenos apoios que protegem a base.',['DETALHE'])]],
+ ['champagne','Champagne','noite','Cetim champagne e cristais',[S(60,48,'Cristal central','Cristal em lapidação esmeralda abraçado por pavé.',['CRISTAL']),S(35,20,'Alça cravejada','Arco dourado coberto de pedras.',['PAVÉ']),S(22,52,'Pingente de pérola','Pérola com franja de gotas de cristal.',['PÉROLA']),S(40,70,'Pregas de cetim','Cetim drapeado em leque sob a aba.',['CETIM']),S(20,84,'Franja de cristais','Gotas que se movem a cada passo.',['MOVIMENTO'])]],
+ ['escultura','Escultura','dia','Couro bordô e aço',[S(68,32,'Alça de aço','Um arco de metal escovado que vira escultura.',['METAL']),S(40,60,'Faixas cruzadas','Couro bordô que se envolve em camadas.',['COURO','ESCULTURA']),S(52,48,'Pesponto','Costura tom sobre tom que acompanha as curvas.',['PESPONTO'])]],
+ ['perola','Pérola','noite','Madrepérola e ouro',[S(50,58,'Madrepérola','Lâminas de madrepérola com brilho iridescente.',['MADREPÉROLA']),S(51,21,'Botão de cristal','Flor de pavé com cristal facetado ao centro.',['CRISTAL']),S(25,55,'Lâminas douradas','Ouro polido que desenha uma concha em movimento.',['OURO']),S(72,40,'Pavé','Faixa cravejada que contorna a forma.',['PAVÉ'])]]
+];
+const grid=$('.bg2-grid',bs),tabs=$$('.bg2-tabs button',bs);
+grid.innerHTML=B.map((b,i)=>`<button type="button" class="bg2-c" data-k="${b[2]}" data-i="${i}" aria-label="Abrir a lente na bolsa ${esc(b[1])}"><img src="img/b-${b[0]}-t.webp" alt="" loading="lazy" draggable="false"><span class="bg2-cap"><b>${esc(b[1])}</b><small>${esc(b[3])}</small></span><i class="bg2-l" aria-hidden="true">${lensIcon}</i></button>`).join('');
+$$('.bg2-c',grid).forEach(c=>c.onclick=()=>{const b=B[+c.dataset.i];openLens('img/b-'+b[0]+'.webp',b[4],b[1])});
+tabs.forEach(t=>t.onclick=()=>{const f=t.dataset.f;tabs.forEach(x=>x.setAttribute('aria-selected',String(x===t)));$$('.bg2-c',grid).forEach(c=>c.hidden=!(f==='all'||c.dataset.k===f))});
+})();
+/* ================= JOALHERIA ================= */
+(()=>{const jw=$('.jw');if(!jw)return;
+const S=(x,y,t,d,tags)=>({x,y,t,d,tags});
+const J=[
+ {k:'esmeralda',n:'Asas de Esmeralda',tipo:'Colar de alta joalheria',d:'Duas asas de diamantes que se encontram numa esmeralda em gota, como um voo que pousa no colo.',spec:['Esmeralda em lapidação gota','Diamantes redondos e baguetes','Ouro rosé','Pendente de diamante'],
+  spots:[S(51,61,'Esmeralda gota','Verde profundo em lapidação pera, presa por garras finas.',['ESMERALDA']),S(74,47,'Asas cravejadas','Fileiras de diamantes que se abrem como penas.',['PAVÉ','DIAMANTES']),S(68,58,'Baguetes','Diamantes retangulares que dão ritmo às asas.',['BAGUETE']),S(51,81,'Gota final','Um diamante pera que balança abaixo da esmeralda.',['DIAMANTE']),S(13,40,'Ouro rosé','Estrutura em ouro rosé que abraça o pescoço.',['OURO ROSÉ'])]},
+ {k:'gota',n:'Gota de Luz',tipo:'Colar e brincos',d:'Um fio de luz que se cruza no colo e solta uma gota de diamante. Os brincos repetem o mesmo gesto.',spec:['Diamante em lapidação gota','Aro cravejado','Ouro rosé polido','Brincos combinando'],
+  spots:[S(51,78,'Gota de diamante','Pendente em lapidação pera que capta toda a luz.',['DIAMANTE']),S(52,70,'Laço cruzado','O aro se cruza sobre si, leve e fluido.',['DESENHO']),S(75,57,'Aro cravejado','Diamantes alinhados ao longo do colar.',['PAVÉ']),S(20,13,'Brinco espiral','Uma espiral cravejada que acompanha o lóbulo.',['BRINCO']),S(20,20,'Gota do brinco','A mesma gota do colar, em escala menor.',['CONJUNTO'])]},
+ {k:'perola',n:'Pérola Imperial',tipo:'Colar e brincos',d:'Dois fios de pérolas presos por folhas de diamante, com uma pérola em gota ao centro. Clássico, para durar gerações.',spec:['Pérolas em fio duplo','Pérola gota central','Folhas cravejadas','Ouro rosé'],
+  spots:[S(51,77,'Pérola gota','Pérola de brilho acetinado pendendo das folhas.',['PÉROLA']),S(50,62,'Folhas de diamante','Folhagem cravejada que une os dois fios.',['PAVÉ']),S(20,56,'Fio duplo','Duas voltas de pérolas uniformes.',['PÉROLAS']),S(19,12,'Brinco folha','Folha cravejada com pérola gota.',['BRINCO'])]}
+];
+const img=$('.jw-stage img',jw),stage=$('.jw-stage',jw),th=$('.jw-thumbs',jw);$('.jw-l',jw).innerHTML=lensIcon;let ji=0,jt=0;
+th.innerHTML=J.map((j,i)=>`<button type="button" role="tab" aria-label="${esc(j.n)}"><img src="img/j-${j.k}-t.webp" alt="" loading="lazy"><span>${esc(j.n)}</span></button>`).join('');
+function show(i,auto){ji=(i+J.length)%J.length;const j=J[ji];
+ stage.classList.remove('in');void stage.offsetWidth;img.src='img/j-'+j.k+'.webp';img.alt=j.n;stage.classList.add('in');
+ $('.jw-n',jw).textContent=String(ji+1).padStart(2,'0')+' · '+j.tipo;$('h3',jw).textContent=j.n;$('.jw-d',jw).textContent=j.d;
+ $('.jw-spec',jw).innerHTML=j.spec.map(x=>`<li>${esc(x)}</li>`).join('');
+ $$('button',th).forEach((b,k)=>b.setAttribute('aria-selected',String(k===ji)))}
+$$('button',th).forEach((b,i)=>b.onclick=()=>{clearInterval(jt);show(i)});
+stage.onclick=()=>{clearInterval(jt);const j=J[ji];openLens('img/j-'+j.k+'.webp',j.spots,j.n)};
+$('.jw-go',jw).onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);
+let sx=null;stage.addEventListener('pointerdown',e=>sx=e.clientX);stage.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50){clearInterval(jt);show(ji+(e.clientX<sx?1:-1));stage.dataset.sw=1;setTimeout(()=>delete stage.dataset.sw,50)}sx=null});
+stage.addEventListener('click',e=>{if(stage.dataset.sw){e.stopImmediatePropagation()}},true);
+show(0);new IntersectionObserver(es=>{clearInterval(jt);if(es[0].isIntersecting&&!reduce)jt=setInterval(()=>show(ji+1),7000)},{threshold:.5}).observe(jw);
 })();
 })();
 
