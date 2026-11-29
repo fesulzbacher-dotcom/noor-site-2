@@ -234,6 +234,31 @@ grid.innerHTML=B.map((b,i)=>`<button type="button" class="bg2-c" data-k="${b[2]}
 $$('.bg2-c',grid).forEach(c=>c.onclick=()=>{const b=B[+c.dataset.i];openLens('img/b-'+b[0]+'.webp',b[4],b[1])});
 tabs.forEach(t=>t.onclick=()=>{const f=t.dataset.f;tabs.forEach(x=>x.setAttribute('aria-selected',String(x===t)));$$('.bg2-c',grid).forEach(c=>c.hidden=!(f==='all'||c.dataset.k===f))});
 })();
+/* ================= JOALHERIA ================= */
+(()=>{const jw=$('.jw');if(!jw)return;
+const S=(x,y,t,d,tags)=>({x,y,t,d,tags});
+const J=[
+ {k:'esmeralda',n:'Asas de Esmeralda',tipo:'Colar de alta joalheria',d:'Duas asas de diamantes que se encontram numa esmeralda em gota, como um voo que pousa no colo.',spec:['Esmeralda em lapidação gota','Diamantes redondos e baguetes','Ouro rosé','Pendente de diamante'],
+  spots:[S(51,61,'Esmeralda gota','Verde profundo em lapidação pera, presa por garras finas.',['ESMERALDA']),S(74,47,'Asas cravejadas','Fileiras de diamantes que se abrem como penas.',['PAVÉ','DIAMANTES']),S(68,58,'Baguetes','Diamantes retangulares que dão ritmo às asas.',['BAGUETE']),S(51,81,'Gota final','Um diamante pera que balança abaixo da esmeralda.',['DIAMANTE']),S(13,40,'Ouro rosé','Estrutura em ouro rosé que abraça o pescoço.',['OURO ROSÉ'])]},
+ {k:'gota',n:'Gota de Luz',tipo:'Colar e brincos',d:'Um fio de luz que se cruza no colo e solta uma gota de diamante. Os brincos repetem o mesmo gesto.',spec:['Diamante em lapidação gota','Aro cravejado','Ouro rosé polido','Brincos combinando'],
+  spots:[S(51,78,'Gota de diamante','Pendente em lapidação pera que capta toda a luz.',['DIAMANTE']),S(52,70,'Laço cruzado','O aro se cruza sobre si, leve e fluido.',['DESENHO']),S(75,57,'Aro cravejado','Diamantes alinhados ao longo do colar.',['PAVÉ']),S(20,13,'Brinco espiral','Uma espiral cravejada que acompanha o lóbulo.',['BRINCO']),S(20,20,'Gota do brinco','A mesma gota do colar, em escala menor.',['CONJUNTO'])]},
+ {k:'perola',n:'Pérola Imperial',tipo:'Colar e brincos',d:'Dois fios de pérolas presos por folhas de diamante, com uma pérola em gota ao centro. Clássico, para durar gerações.',spec:['Pérolas em fio duplo','Pérola gota central','Folhas cravejadas','Ouro rosé'],
+  spots:[S(51,77,'Pérola gota','Pérola de brilho acetinado pendendo das folhas.',['PÉROLA']),S(50,62,'Folhas de diamante','Folhagem cravejada que une os dois fios.',['PAVÉ']),S(20,56,'Fio duplo','Duas voltas de pérolas uniformes.',['PÉROLAS']),S(19,12,'Brinco folha','Folha cravejada com pérola gota.',['BRINCO'])]}
+];
+const img=$('.jw-stage img',jw),stage=$('.jw-stage',jw),th=$('.jw-thumbs',jw);$('.jw-l',jw).innerHTML=lensIcon;let ji=0,jt=0;
+th.innerHTML=J.map((j,i)=>`<button type="button" role="tab" aria-label="${esc(j.n)}"><img src="img/j-${j.k}-t.webp" alt="" loading="lazy"><span>${esc(j.n)}</span></button>`).join('');
+function show(i,auto){ji=(i+J.length)%J.length;const j=J[ji];
+ stage.classList.remove('in');void stage.offsetWidth;img.src='img/j-'+j.k+'.webp';img.alt=j.n;stage.classList.add('in');
+ $('.jw-n',jw).textContent=String(ji+1).padStart(2,'0')+' · '+j.tipo;$('h3',jw).textContent=j.n;$('.jw-d',jw).textContent=j.d;
+ $('.jw-spec',jw).innerHTML=j.spec.map(x=>`<li>${esc(x)}</li>`).join('');
+ $$('button',th).forEach((b,k)=>b.setAttribute('aria-selected',String(k===ji)))}
+$$('button',th).forEach((b,i)=>b.onclick=()=>{clearInterval(jt);show(i)});
+stage.onclick=()=>{clearInterval(jt);const j=J[ji];openLens('img/j-'+j.k+'.webp',j.spots,j.n)};
+$('.jw-go',jw).onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);
+let sx=null;stage.addEventListener('pointerdown',e=>sx=e.clientX);stage.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50){clearInterval(jt);show(ji+(e.clientX<sx?1:-1));stage.dataset.sw=1;setTimeout(()=>delete stage.dataset.sw,50)}sx=null});
+stage.addEventListener('click',e=>{if(stage.dataset.sw){e.stopImmediatePropagation()}},true);
+show(0);new IntersectionObserver(es=>{clearInterval(jt);if(es[0].isIntersecting&&!reduce)jt=setInterval(()=>show(ji+1),7000)},{threshold:.5}).observe(jw);
+})();
 })();
 
 (()=>{const f=document.querySelectorAll('.pl .film img');if(!f.length)return;const dur=[13000,8000,8000];let i=0;
