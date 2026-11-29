@@ -351,3 +351,5 @@ button{font:inherit;color:inherit}
 .close .addr{margin-top:18px}
 .rotas::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 80% at 50% 55%,transparent 55%,rgba(7,6,5,.85))}
 @media(max-aspect-ratio:1/1){.rotas{height:82svh;min-height:600px}}
+[hidden]{display:none!important}
+.lv:not(.on){pointer-events:none}
