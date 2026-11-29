@@ -102,12 +102,13 @@ function wav(pcm, rate = 24000) {
 }
 
 // voz neural da Microsoft (gratuita, sem chave): feminina, natural, pt-BR
-export async function vozEdge(texto, voz = process.env.EDGE_VOZ || 'pt-BR-FranciscaNeural') {
+export async function vozEdge(texto, voz = process.env.EDGE_VOZ || 'pt-BR-ThalitaMultilingualNeural') {
   const { MsEdgeTTS, OUTPUT_FORMAT } = edge;
   const tts = new MsEdgeTTS();
   await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
   const esc = String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const { audioStream } = tts.toStream(esc, { rate: '-6%', pitch: '+0Hz' });
+  const curto = /^\s*nur\.?\s*$/i.test(String(texto));
+  const { audioStream } = tts.toStream(curto ? 'Nur.' : esc, { rate: curto ? '-28%' : '-10%', pitch: '-3Hz', volume: '-12%' });
   const partes = [];
   await new Promise((ok, no) => {
     const t = setTimeout(() => no(new Error('edge tempo')), 20000);
@@ -119,7 +120,7 @@ export async function vozEdge(texto, voz = process.env.EDGE_VOZ || 'pt-BR-Franci
   try { tts.close(); } catch (e) {}
   const b = Buffer.concat(partes);
   if (b.length < 1500) throw new Error('edge sem áudio');
-  return { audio: 'data:audio/mpeg;base64,' + b.toString('base64') };
+  return { audio: 'data:audio/mpeg;base64,' + b.toString('base64'), fonte: 'microsoft ' + voz };
 }
 
 export async function voz(texto) {
@@ -149,7 +150,7 @@ export async function voz(texto) {
     try {
       const r = await fetch(`https://text.pollinations.ai/${encodeURIComponent('Leia exatamente este texto, em português do Brasil, com voz calma e elegante: ' + texto)}?model=openai-audio&voice=${voice}`);
       const ct = r.headers.get('content-type') || '';
-      if (r.ok && /audio/.test(ct)) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 2000) return { audio: `data:${ct.split(';')[0]};base64,${b.toString('base64')}` }; }
+      if (r.ok && /audio/.test(ct)) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 2000) return { audio: `data:${ct.split(';')[0]};base64,${b.toString('base64')}`, fonte: 'openai ' + voice }; }
       falhas.push('pollinations ' + voice + ' ' + r.status);
     } catch (e) { falhas.push('pollinations: ' + e.message); }
   }

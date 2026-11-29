@@ -125,7 +125,10 @@ chap(0);
 
 /* ================= CATÁLOGO ================= */
 let CAT=[];const catReady=fetch('cat/acervo.json').then(r=>r.json()).then(d=>{CAT=d;return d}).catch(()=>[]);
-const ACC_TYPES=['Bolsa','Bota','Quimono'];
+const ACC_TYPES=['Bolsa','Bota','Chapéu'];
+const ACC=[['ac:b-degrau','Bolsa','Bolsa Degrau'],['ac:b-eclipse','Bolsa','Bolsa Eclipse'],['ac:b-indigo','Bolsa','Bolsa Índigo'],['ac:b-tulipa','Bolsa','Bolsa Tulipa'],['ac:b-onda','Bolsa','Bolsa Onda'],['ac:b-no','Bolsa','Bolsa Nó'],['ac:b-bordeaux','Bolsa','Bolsa Bordeaux'],['ac:b-infinito','Bolsa','Bolsa Infinito Cacau'],['ac:b-champagne','Bolsa','Bolsa Champagne'],['ac:b-escultura','Bolsa','Bolsa Escultura'],['ac:b-perola','Bolsa','Bolsa Pérola'],
+ ['ac:w-bota-raizes','Bota','Bota Raízes'],['ac:w-bota-aurora','Bota','Bota Aurora'],['ac:w-chapeu-raizes','Chapéu','Chapéu Raízes'],['ac:w-chapeu-aurora','Chapéu','Chapéu Aurora']];
+const accThumb=id=>{const k=id.slice(3);return k.startsWith('b-')?'img/'+k+'-t.webp':'img/'+k+'.webp'};
 
 /* ================= PROVADOR ================= */
 
@@ -146,9 +149,9 @@ $$('.pv-nav button').forEach(b=>b.onclick=()=>{const k=+b.dataset.s;$$('.pv-nav 
 let piece=null;const accSel=new Set();
 const EDP=[['ed:brocado','img/brocado.webp','Preto sobre ouro'],['ed:mare','img/mare.webp','Maré vermelha'],['ed:pedraria','img/pedraria.webp','Pedraria']];
 function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const m=1024,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.88))};im.onerror=no;im.src=URL.createObjectURL(file)})}
-const nameOf=id=>{if(id.startsWith('ed:'))return (EDP.find(e=>e[0]===id)||[,,''])[2];const c=CAT.find(x=>x.id===+id.slice(4));return c?c.n:''};
-function selTxt(){const parts=[];if(piece)parts.push(nameOf(piece));accSel.forEach(a=>parts.push(nameOf(a)));$('.pv-sel',pv).textContent=parts.length?parts.join(' · '):'Escolha a peça';$('.pv-acc-n',pv).textContent=accSel.size?accSel.size+' de 3':'opcional';$('.pv-go',pv).disabled=!piece;const mini=$('.pv-mini',pv);if(mini){const ids=[piece,...accSel].filter(Boolean);mini.innerHTML=ids.map(id=>{const src=id.startsWith('cat:')?'cat/t/'+id.slice(4)+'.webp':(EDP.find(e=>e[0]===id)||[,''])[1];return `<img src="${src}" alt="">`}).join('')}}
-function chip(id,src,name){const full=id.startsWith('cat:')?'cat/f/'+id.slice(4)+'.jpg':src;return `<div class="pcw"><button type="button" class="pc" data-id="${id}" aria-pressed="false"><img src="${src}" alt="" loading="lazy"><span>${esc(name)}</span><i class="tick"></i></button><button type="button" class="pc-lens" data-src="${full}" data-n="${esc(name)}" aria-label="Lente em ${esc(name)}">${lensIcon}</button></div>`}
+const nameOf=id=>{if(id.startsWith('ac:'))return (ACC.find(a=>a[0]===id)||[,,''])[2];if(id.startsWith('ed:'))return (EDP.find(e=>e[0]===id)||[,,''])[2];const c=CAT.find(x=>x.id===+id.slice(4));return c?c.n:''};
+function selTxt(){const parts=[];if(piece)parts.push(nameOf(piece));accSel.forEach(a=>parts.push(nameOf(a)));$('.pv-sel',pv).textContent=parts.length?parts.join(' · '):'Escolha a peça';$('.pv-acc-n',pv).textContent=accSel.size?accSel.size+' de 3':'opcional';$('.pv-go',pv).disabled=!piece;const mini=$('.pv-mini',pv);if(mini){const ids=[piece,...accSel].filter(Boolean);mini.innerHTML=ids.map(id=>{const src=id.startsWith('ac:')?accThumb(id):id.startsWith('cat:')?'cat/t/'+id.slice(4)+'.webp':(EDP.find(e=>e[0]===id)||[,''])[1];return `<img src="${src}" alt="">`}).join('')}}
+function chip(id,src,name){const full=id.startsWith('cat:')?'cat/f/'+id.slice(4)+'.jpg':id.startsWith('ac:')?'img/'+id.slice(3)+'.webp':src;return `<div class="pcw"><button type="button" class="pc" data-id="${id}" aria-pressed="false"><img src="${src}" alt="" loading="lazy"><span>${esc(name)}</span><i class="tick"></i></button><button type="button" class="pc-lens" data-src="${full}" data-n="${esc(name)}" aria-label="Lente em ${esc(name)}">${lensIcon}</button></div>`}
 function wireLens(root){$$('.pc-lens',root).forEach(b=>b.onclick=e=>{e.stopPropagation();const ed=ED.find(x=>'img/'+x[0]+'.webp'===b.dataset.src);openLens(b.dataset.src,ed?ed[2]:null,b.dataset.n)})}
 catReady.then(()=>{
  const dresses=CAT.filter(c=>['Vestido','Corset','Conjunto'].includes(c.t)).slice(0,14);
@@ -157,7 +160,7 @@ catReady.then(()=>{
  accTab('Bolsa');selTxt();
 });
 function accTab(t){$$('.pv-tabs button',pv).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
- $('.pv-acc',pv).innerHTML=CAT.filter(c=>c.t===t).map(c=>chip('cat:'+c.id,'cat/t/'+c.id+'.webp',c.n)).join('');
+ $('.pv-acc',pv).innerHTML=ACC.filter(a=>a[1]===t).map(a=>chip(a[0],accThumb(a[0]),a[2])).join('');
  wireLens($('.pv-acc',pv));$$('.pv-acc .pc',pv).forEach(b=>{b.setAttribute('aria-pressed',String(accSel.has(b.dataset.id)));b.onclick=()=>{const id=b.dataset.id;if(accSel.has(id))accSel.delete(id);else{if(accSel.size>=3)return;accSel.add(id)}b.setAttribute('aria-pressed',String(accSel.has(id)));selTxt()}})}
 $$('.pv-tabs button',pv).forEach(b=>b.onclick=()=>accTab(b.dataset.tab));
 $$('.rail-nav button',pv).forEach(b=>b.onclick=()=>{const r=$('.'+b.dataset.r,pv);r.scrollBy({left:+b.dataset.d*r.clientWidth*.8,behavior:'smooth'})});
@@ -166,7 +169,7 @@ window.NoorProvar=id=>{catReady.then(()=>{const c=CAT.find(x=>'cat:'+x.id===id);
 $('.pv-go',pv).onclick=async()=>{const go=$('.pv-go',pv),out=$('.pv-out',pv);out.hidden=false;go.disabled=true;
  const st=(got.rosto||got.corpo)?['Lendo o rosto','Preservando seus traços','Vestindo a peça','Ajustando os acessórios']:['Lendo a modelo','Preservando rosto e corpo','Trocando os acessórios','Finalizando'];
  out.innerHTML=`<div class="steps2">${st.map(s=>`<span>${s}</span>`).join('')}</div>`;const sp2=$$('.steps2 span',out);
- out.scrollIntoView({behavior:'smooth',block:'nearest'});
+ 
  if(!LIVE){sp2.forEach((s,i)=>setTimeout(()=>s.classList.add('ok'),reduce?0:700*(i+1)));setTimeout(()=>{out.insertAdjacentHTML('beforeend',`<p class="pv-err">Esta é a prévia. No site publicado, a imagem é gerada aqui.</p>`);go.disabled=false},reduce?0:3200);return}
  let i=0;const tick=setInterval(()=>{if(i<sp2.length-1)sp2[i++].classList.add('ok')},2800);
  try{const r=await fetch('/api/provador',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rosto:got.rosto||null,corpo:got.corpo||null,peca:piece,acessorios:[...accSel]})});
@@ -178,7 +181,7 @@ $('.pv-go',pv).onclick=async()=>{const go=$('.pv-go',pv),out=$('.pv-out',pv);out
   const fig=document.createElement('figure');fig.className='pv-res';const img=document.createElement('img');img.alt='Você vestindo a peça escolhida';img.src=src;fig.appendChild(img);
   const cap=document.createElement('figcaption');cap.innerHTML='<b>Assim fica em você.</b><span>A Amanda ajusta tudo sob medida na prova.</span>';fig.appendChild(cap);
   const btn=document.createElement('button');btn.type='button';btn.className='cta';btn.textContent='Reservar minha prova';btn.onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);
-  out.appendChild(fig);out.appendChild(btn);fig.scrollIntoView({behavior:'smooth',block:'center'})}
+  out.appendChild(fig);out.appendChild(btn);const fu=document.createElement('div');fu.className='pv-full';fu.innerHTML='<button type="button" class="x" aria-label="Fechar">×</button><img alt="Você vestindo a peça escolhida"><p>Assim fica em você.</p>';fu.querySelector('img').src=src;const b2=btn.cloneNode(true);b2.onclick=()=>{fu.remove();window.NoorAgenda&&window.NoorAgenda(null)};fu.appendChild(b2);fu.querySelector('.x').onclick=()=>fu.remove();document.body.appendChild(fu)}
  catch(e){clearInterval(tick);const p=document.createElement('p');p.className='pv-err';p.textContent='Nosso provador está atendendo muitas clientes agora. Tente novamente em alguns instantes, ou reserve uma prova no ateliê.';out.appendChild(p);const b=document.createElement('button');b.type='button';b.className='cta';b.textContent='Reservar minha prova';b.onclick=()=>window.NoorAgenda&&window.NoorAgenda(null);out.appendChild(b)}
  go.disabled=false};
 

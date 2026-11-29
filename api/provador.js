@@ -15,7 +15,8 @@ const EDITORIAL = {
 };
 const MAX = 3_200_000;
 const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(s) && s.length < MAX;
-const idOk = s => typeof s === 'string' && /^(ed:[a-z]+|cat:\d{1,3})$/.test(s);
+const idOk = s => typeof s === 'string' && /^(ed:[a-z]+|cat:\d{1,3}|ac:[a-z]-[a-z-]{1,24})$/.test(s);
+const ACC_NOMES = { 'b-degrau': 'caramel suede and leather shoulder bag with stepped panel', 'b-eclipse': 'ivory and forest green sculpted round handbag', 'b-indigo': 'cobalt woven cylinder shoulder bag with black leather ends', 'b-tulipa': 'mustard leather drawstring bucket bag', 'b-onda': 'lilac linen bag with wave relief and wooden frame', 'b-no': 'storm blue leather knotted shoulder bag', 'b-bordeaux': 'burgundy suede top handle bag', 'b-infinito': 'cocoa leather handbag with gold, pearls and infinity clasp', 'b-champagne': 'champagne satin handbag with crystal handle and emerald cut crystal', 'b-escultura': 'sculptural burgundy leather bag with steel ring handle', 'b-perola': 'mother of pearl and gold minaudiere clutch', 'w-bota-raizes': 'cocoa suede western boots with champagne leaf embroidery', 'w-bota-aurora': 'ivory western boots with gold and crystal embroidery', 'w-chapeu-raizes': 'cocoa felt western hat with braided band and embroidered brim', 'w-chapeu-aurora': 'ivory felt western hat with crystal and gold embroidered brim' };
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ erro: 'Use POST.' }); }
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
   let catalogo = [];
   try { catalogo = await (await fetch(`${base}/cat/acervo.json`)).json(); } catch (e) { catalogo = []; }
   const info = id => {
+    if (id.startsWith('ac:')) { const k = id.slice(3); return ACC_NOMES[k] ? { url: `${base}/img/${k}.webp`, nome: ACC_NOMES[k] } : null; }
     if (id.startsWith('ed:')) { const k = id.slice(3); return EDITORIAL[k] ? { url: `${base}/pecas/${k}.jpg`, nome: EDITORIAL[k] } : null; }
     const n = +id.slice(4), c = catalogo.find(x => x.id === n);
     return c ? { url: `${base}/cat/f/${n}.jpg`, nome: `${c.t} "${c.n}"` } : null;

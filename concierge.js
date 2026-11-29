@@ -9,7 +9,7 @@ const ADDR='Rua Inglaterra, 88, Jardim Europa, São Paulo';
 let tts=null,dict=null,sample=null,voiceOn=true,speaking=false;
 if(window.claude&&claude.use){claude.use('sample').then(s=>sample=s).catch(()=>{});claude.use('tts').then(t=>{tts=t;if(t){t.onState(({state})=>{speaking=state==='speaking'});document.body.classList.add('has-tts')}}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;if(d){document.body.classList.add('has-mic');attachDict()}}).catch(()=>{})}
 const LIVEC=/^https?:$/.test(location.protocol)&&!/(claude|claudeusercontent|anthropic)\./.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname);
-const player=new Audio();player.preload='auto';player.onplay=()=>speaking=true;player.onended=player.onpause=()=>speaking=false;
+const player=new Audio();player.preload='auto';player.volume=.8;player.onplay=()=>speaking=true;player.onended=player.onpause=()=>speaking=false;
 const SILENT=(()=>{const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
 let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;try{player.src=SILENT;player.play().catch(()=>{})}catch(e){}}
 addEventListener('pointerdown',unlock,{once:true});
