@@ -141,11 +141,13 @@ async function provadorLivre(){
  ];
  for(const f of tenta){try{const o=await f();const u=o&&(o.url||o.path||(typeof o==='string'?o:''));if(u)return u}catch(e){console.warn('provador livre',e)}}
  throw new Error('provador indisponível')}
-const pv=$('.pv2'),got={};let piece=null;const accSel=new Set();
+const pv=$('.pv2'),got={};
+$$('.pv-nav button').forEach(b=>b.onclick=()=>{const k=+b.dataset.s;$$('.pv-nav button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));$$('.pv-step').forEach((st,i)=>st.classList.toggle('on',i===k))});
+let piece=null;const accSel=new Set();
 const EDP=[['ed:brocado','img/brocado.webp','Preto sobre ouro'],['ed:mare','img/mare.webp','Maré vermelha'],['ed:pedraria','img/pedraria.webp','Pedraria']];
 function shrink(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const m=1024,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.88))};im.onerror=no;im.src=URL.createObjectURL(file)})}
 const nameOf=id=>{if(id.startsWith('ed:'))return (EDP.find(e=>e[0]===id)||[,,''])[2];const c=CAT.find(x=>x.id===+id.slice(4));return c?c.n:''};
-function selTxt(){const parts=[];if(piece)parts.push(nameOf(piece));accSel.forEach(a=>parts.push(nameOf(a)));$('.pv-sel',pv).textContent=parts.length?parts.join(' · '):'Escolha a peça';$('.pv-acc-n',pv).textContent=accSel.size?accSel.size+' de 3':'opcional';$('.pv-go',pv).disabled=!(piece&&(got.rosto||got.corpo))}
+function selTxt(){const parts=[];if(piece)parts.push(nameOf(piece));accSel.forEach(a=>parts.push(nameOf(a)));$('.pv-sel',pv).textContent=parts.length?parts.join(' · '):'Escolha a peça';$('.pv-acc-n',pv).textContent=accSel.size?accSel.size+' de 3':'opcional';$('.pv-go',pv).disabled=!piece;const mini=$('.pv-mini',pv);if(mini){const ids=[piece,...accSel].filter(Boolean);mini.innerHTML=ids.map(id=>{const src=id.startsWith('cat:')?'cat/t/'+id.slice(4)+'.webp':(EDP.find(e=>e[0]===id)||[,''])[1];return `<img src="${src}" alt="">`}).join('')}}
 function chip(id,src,name){const full=id.startsWith('cat:')?'cat/f/'+id.slice(4)+'.jpg':src;return `<div class="pcw"><button type="button" class="pc" data-id="${id}" aria-pressed="false"><img src="${src}" alt="" loading="lazy"><span>${esc(name)}</span><i class="tick"></i></button><button type="button" class="pc-lens" data-src="${full}" data-n="${esc(name)}" aria-label="Lente em ${esc(name)}">${lensIcon}</button></div>`}
 function wireLens(root){$$('.pc-lens',root).forEach(b=>b.onclick=e=>{e.stopPropagation();const ed=ED.find(x=>'img/'+x[0]+'.webp'===b.dataset.src);openLens(b.dataset.src,ed?ed[2]:null,b.dataset.n)})}
 catReady.then(()=>{
@@ -162,7 +164,7 @@ $$('.rail-nav button',pv).forEach(b=>b.onclick=()=>{const r=$('.'+b.dataset.r,pv
 $$('.slot',pv).forEach(sl=>{const inp=$('input',sl),im=$('img',sl);inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f||!f.type.startsWith('image/'))return;im.src=URL.createObjectURL(f);im.hidden=false;$('.ph',sl).hidden=true;sl.classList.add('got');try{got[sl.dataset.k]=await shrink(f)}catch(e){got[sl.dataset.k]=null}selTxt()}});
 window.NoorProvar=id=>{catReady.then(()=>{const c=CAT.find(x=>'cat:'+x.id===id);if(!c)return;if(ACC_TYPES.includes(c.t)){accTab(c.t);if(!accSel.has(id)&&accSel.size<3)accSel.add(id);accTab(c.t)}else{piece=id;const b=$(`.pv-dress .pc[data-id="${id}"]`,pv);if(!b){$('.pv-dress',pv).insertAdjacentHTML('afterbegin',chip(id,'cat/t/'+c.id+'.webp',c.n));const nb=$(`.pv-dress .pc[data-id="${id}"]`,pv);nb.onclick=()=>{piece=id;$$('.pv-dress .pc',pv).forEach(x=>x.setAttribute('aria-pressed',String(x===nb)));selTxt()}}$$('.pv-dress .pc',pv).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===id)))}selTxt();$('#provador').scrollIntoView({behavior:'smooth'})})};
 $('.pv-go',pv).onclick=async()=>{const go=$('.pv-go',pv),out=$('.pv-out',pv);out.hidden=false;go.disabled=true;
- const st=['Lendo o rosto','Preservando seus traços','Vestindo a peça','Ajustando os acessórios'];
+ const st=(got.rosto||got.corpo)?['Lendo o rosto','Preservando seus traços','Vestindo a peça','Ajustando os acessórios']:['Lendo a modelo','Preservando rosto e corpo','Trocando os acessórios','Finalizando'];
  out.innerHTML=`<div class="steps2">${st.map(s=>`<span>${s}</span>`).join('')}</div>`;const sp2=$$('.steps2 span',out);
  out.scrollIntoView({behavior:'smooth',block:'nearest'});
  if(!LIVE){sp2.forEach((s,i)=>setTimeout(()=>s.classList.add('ok'),reduce?0:700*(i+1)));setTimeout(()=>{out.insertAdjacentHTML('beforeend',`<p class="pv-err">Esta é a prévia. No site publicado, a imagem é gerada aqui.</p>`);go.disabled=false},reduce?0:3200);return}
@@ -276,3 +278,4 @@ show(0);new IntersectionObserver(es=>{clearInterval(jt);if(es[0].isIntersecting&
 (()=>{const f=document.querySelectorAll('.pl .film img');if(f.length<2)return;const dur=[13000,8000,8000];let i=0;
  const step=()=>{const o=f[i];i=(i+1)%f.length;const n=f[i];n.classList.remove('on');void n.offsetWidth;n.classList.add('on');setTimeout(()=>o.classList.remove('on'),2300);setTimeout(step,dur[i])};
  setTimeout(step,dur[0])})();
+(()=>{const p=document.getElementById('provador');if(p)new IntersectionObserver(es=>document.body.classList.toggle('in-prov',es[0].isIntersecting),{threshold:.25}).observe(p)})();

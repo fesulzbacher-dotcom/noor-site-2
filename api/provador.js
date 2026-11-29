@@ -24,7 +24,6 @@ export default async function handler(req, res) {
 
   const { rosto, corpo, peca, acessorios } = req.body || {};
   if (!idOk(peca)) return res.status(400).json({ erro: 'Escolha a peça.' });
-  if (!okImg(rosto) && !okImg(corpo)) return res.status(400).json({ erro: 'Envie ao menos a foto do rosto.' });
   const extras = Array.isArray(acessorios) ? acessorios.filter(idOk).slice(0, 3) : [];
 
   const host = req.headers['x-forwarded-host'] || req.headers.host;
@@ -42,24 +41,34 @@ export default async function handler(req, res) {
 
   const imagens = [];
   const temRosto = okImg(rosto), temCorpo = okImg(corpo);
-  if (temRosto) imagens.push(rosto);
-  if (temCorpo) imagens.push(corpo);
-  const iPeca = imagens.length + 1;
-  imagens.push(p.url);
-  acc.forEach(a => imagens.push(a.url));
-
-  const quem = temRosto && temCorpo
-    ? 'the woman whose face is in image 1 and whose body is in image 2'
-    : temRosto ? 'the woman whose face is in image 1' : 'the woman in image 1';
-  const accTxt = acc.length
-    ? ` She also wears/carries: ${acc.map((a, i) => `${a.nome} (image ${iPeca + 1 + i})`).join('; ')}, reproduced faithfully.`
-    : '';
-  const prompt =
-    `Create one photorealistic full-length fashion photograph of ${quem}, wearing the exact garment from image ${iPeca} (${p.nome}).${accTxt} ` +
-    `STRICT RULES: keep her face 100% identical to her photo: same facial structure, eyes, nose, lips, skin tone, freckles, makeup level and hair; never beautify, slim or alter her features. ` +
-    (temCorpo ? `Keep her body exactly as in image 2: same proportions, height, weight and shape; do not slim or reshape her. ` : `Give her a natural body consistent with her face and photo; do not idealize it. `) +
-    `Copy the garment and accessories exactly: cut, fabric, colour, embroidery and details, fitted naturally to her body. ` +
-    `Setting: elegant couture atelier with warm soft light, vertical 2:3 framing, sharp focus, high detail. No text, no logos, no extra people.`;
+  let prompt;
+  if (!temRosto && !temCorpo) {
+    // sem foto da cliente: usa a própria modelo e troca só os acessórios escolhidos
+    imagens.push(p.url); acc.forEach(a => imagens.push(a.url));
+    prompt = acc.length
+      ? `Edit image 1. Keep the woman exactly as she is: same face, hair, body, pose, garment, lighting and background, pixel faithful. ` +
+        `Replace any bag or accessory she is holding or wearing with: ${acc.map((a, i) => `${a.nome} (image ${i + 2})`).join('; ')}, reproduced faithfully in correct scale and natural position. ` +
+        `If she has nothing to replace, add them naturally. Photorealistic, same framing, no text, no logos.`
+      : `Recreate image 1 as a refined couture editorial photograph of the same woman wearing the same garment ${p.nome}, keeping face, body and garment identical. Warm atelier light, vertical framing, no text.`;
+  } else {
+    if (temRosto) imagens.push(rosto);
+    if (temCorpo) imagens.push(corpo);
+    const iPeca = imagens.length + 1;
+    imagens.push(p.url);
+    acc.forEach(a => imagens.push(a.url));
+    const quem = temRosto && temCorpo
+      ? 'the woman whose face is in image 1 and whose body is in image 2'
+      : temRosto ? 'the woman whose face is in image 1' : 'the woman in image 1';
+    const accTxt = acc.length
+      ? ` She also wears/carries: ${acc.map((a, i) => `${a.nome} (image ${iPeca + 1 + i})`).join('; ')}, reproduced faithfully.`
+      : '';
+    prompt =
+      `Create one photorealistic full-length fashion photograph of ${quem}, wearing the exact garment from image ${iPeca} (${p.nome}).${accTxt} ` +
+      `STRICT RULES: keep her face 100% identical to her photo: same facial structure, eyes, nose, lips, skin tone, freckles, makeup level and hair; never beautify, slim or alter her features. ` +
+      (temCorpo ? `Keep her body exactly as in image 2: same proportions, height, weight and shape; do not slim or reshape her. ` : `Give her a natural body consistent with her face and photo; do not idealize it. `) +
+      `Copy the garment and accessories exactly: cut, fabric, colour, embroidery and details, fitted naturally to her body. ` +
+      `Setting: elegant couture atelier with warm soft light, vertical 2:3 framing, sharp focus, high detail. No text, no logos, no extra people.`;
+  }
 
   try {
     const { imagem } = await editarImagem(prompt, imagens);
