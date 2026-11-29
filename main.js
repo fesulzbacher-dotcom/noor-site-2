@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const PG=document.getElementById('pages')||document.scrollingElement;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LIVE=/^https?:$/.test(location.protocol)&&!/(claude|claudeusercontent|anthropic)\./.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname);
@@ -28,16 +29,16 @@ hero.addEventListener('pointermove',e=>move(e.clientX,e.clientY));
 hero.addEventListener('pointerdown',e=>{move(e.clientX,e.clientY);tr=26});addEventListener('pointerup',()=>tr=17);
 hero.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)move(t.clientX,t.clientY)},{passive:true});
 let lit=false;const litUp=()=>{if(lit)return;lit=true;hero.classList.add('lit');hint.style.opacity=0};setTimeout(litUp,reduce?0:4200);hero.addEventListener('pointerup',()=>setTimeout(litUp,1800));
-(function loop(now){if(lit)return;requestAnimationFrame(loop);if(scrollY>innerHeight)return;if(now-last>2600){const k=now/1000;tx=.5+.22*Math.sin(k*.4);ty=.4+.12*Math.sin(k*.62+1)}
+(function loop(now){if(lit)return;requestAnimationFrame(loop);if(PG.scrollTop>innerHeight)return;if(now-last>2600){const k=now/1000;tx=.5+.22*Math.sin(k*.4);ty=.4+.12*Math.sin(k*.62+1)}
  const e=reduce?1:.05;x+=(tx-x)*e;y+=(ty-y)*e;r+=(tr-r)*.08;veil.style.setProperty('--x',(x*100).toFixed(2)+'%');veil.style.setProperty('--y',(y*100).toFixed(2)+'%');veil.style.setProperty('--r',r.toFixed(2)+'vmax')})(0);
 const vid=$('.hero video');if(vid){vid.muted=true;vid.play().catch(()=>{});vid.addEventListener('ended',()=>{vid.pause()})}
 
 /* Trilho HUD lateral */
 const rail=$('.hudrail'),secs=$$('[data-code]');
 function railUpd(){const mid=innerHeight/2;let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<mid)cur=i});const s=secs[cur],b=s.getBoundingClientRect();
- rail.classList.toggle('on',scrollY>innerHeight*.6&&!document.body.classList.contains('cg-open'));$('.hr-code',rail).textContent=String(cur).padStart(2,'0');$('.hr-name',rail).textContent=s.dataset.code;
+ rail.classList.toggle('on',PG.scrollTop>innerHeight*.6&&!document.body.classList.contains('cg-open'));$('.hr-code',rail).textContent=String(cur).padStart(2,'0');$('.hr-name',rail).textContent=s.dataset.code;
  $('i b',rail).style.setProperty('--p',Math.max(0,Math.min(100,(mid-b.top)/b.height*100)).toFixed(1)+'%')}
-addEventListener('scroll',railUpd,{passive:true});railUpd();
+PG.addEventListener('scroll',railUpd,{passive:true});railUpd();
 
 /* ================= LENTE em qualquer foto ================= */
 const lv=$('.lv'),lvWrap=$('.lv-wrap'),lvMsg=$('.lv-msg');let hudNow=null;
@@ -47,7 +48,7 @@ async function lendo(src){
  const d=await r.json().catch(()=>({}));if(!r.ok||!d.spots)throw new Error(d.erro||'A lente não conseguiu ler agora.');
  try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}return d}
 async function openLens(src,spots,title){
- lv.hidden=false;requestAnimationFrame(()=>lv.classList.add('on'));document.documentElement.style.overflow='hidden';lvMsg.textContent='';
+ lv.hidden=false;requestAnimationFrame(()=>lv.classList.add('on'));document.body.classList.add('lock');lvMsg.textContent='';
  if(hudNow){hudNow.destroy();hudNow=null}lvWrap.innerHTML='';
  const img=new Image();img.src=src;img.alt=title||'';
  await new Promise(ok=>{if(img.complete&&img.naturalWidth)ok();else{img.onload=ok;img.onerror=ok}});
@@ -62,7 +63,7 @@ async function openLens(src,spots,title){
  }
  hudNow=window.NoorHUD(st,spots,{});
 }
-function closeLens(){lv.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{lv.hidden=true;if(hudNow){hudNow.destroy();hudNow=null}lvWrap.innerHTML=''},400)}
+function closeLens(){lv.classList.remove('on');document.body.classList.remove('lock');setTimeout(()=>{lv.hidden=true;if(hudNow){hudNow.destroy();hudNow=null}lvWrap.innerHTML=''},400)}
 $('.lv-x').onclick=closeLens;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lv.hidden)closeLens()});
 window.NoorLens=openLens;
 

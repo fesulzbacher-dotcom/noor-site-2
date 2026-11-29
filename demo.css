@@ -736,3 +736,24 @@ body.in-prov .wa{opacity:1!important;pointer-events:auto!important}
 .pv-full img{max-width:100%;max-height:calc(100svh - 190px);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .pv-full p{margin:0;font:600 italic 22px var(--serif);color:#fff6e6;text-align:center}
 .pv-full .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,226,166,.45);background:rgba(10,9,8,.4);color:#fff4dc;font-size:24px;cursor:pointer}
+
+/* ================= PÁGINAS FIXAS: cada página fica no seu lugar ================= */
+html,body{height:100%;overflow:hidden!important;overscroll-behavior:none}
+.pages{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+body.lock .pages{overflow:hidden}
+.pages>section{height:100%!important;min-height:0!important;max-height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden!important;position:relative;box-sizing:border-box}
+/* provador: tudo acontece dentro da própria página */
+.pages>.prov{display:flex!important;flex-direction:column;padding:0!important}
+.prov .pgh{flex:none}
+.prov .pv-panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:12px 4vw 12px!important;scrollbar-width:none}
+.prov .pv-panel::-webkit-scrollbar{display:none}
+@media(min-width:1000px){.pages>.prov{display:grid!important}.prov .pv-panel{margin:76px 0 24px!important}}
+/* a casa e o encerramento ocupam a página inteira com a foto até o topo */
+.pages>.casa{display:flex;align-items:flex-end}
+.pages>.close{min-height:0!important}
+.close .cpic{top:0!important;left:0!important;transform:none!important;width:100%!important;height:100%!important}
+.close .cpic img{object-fit:cover}
+/* WhatsApp: logo clássico redondo, em marfim sobre vidro escuro */
+.wa{width:50px!important;height:50px!important;background:rgba(12,10,8,.32)!important;border:1px solid rgba(255,236,200,.38)!important;color:#f6ead2!important}
+.wa svg{width:26px!important;height:26px!important}

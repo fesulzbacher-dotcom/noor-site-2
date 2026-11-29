@@ -104,22 +104,30 @@ function wav(pcm, rate = 24000) {
 // voz neural da Microsoft (gratuita, sem chave): feminina, natural, pt-BR
 export async function vozEdge(texto, voz = process.env.EDGE_VOZ || 'pt-BR-ThalitaMultilingualNeural') {
   const { MsEdgeTTS, OUTPUT_FORMAT } = edge;
-  const tts = new MsEdgeTTS();
-  await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
   const esc = String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const curto = /^\s*nur\.?\s*$/i.test(String(texto));
-  const { audioStream } = tts.toStream(curto ? 'Nur.' : esc, { rate: curto ? '-28%' : '-10%', pitch: '-3Hz', volume: '-12%' });
-  const partes = [];
-  await new Promise((ok, no) => {
-    const t = setTimeout(() => no(new Error('edge tempo')), 20000);
-    audioStream.on('data', c => partes.push(c));
-    audioStream.on('end', () => { clearTimeout(t); ok(); });
-    audioStream.on('close', () => { clearTimeout(t); ok(); });
-    audioStream.on('error', e => { clearTimeout(t); no(e); });
-  });
-  try { tts.close(); } catch (e) {}
-  const b = Buffer.concat(partes);
-  if (b.length < 1500) throw new Error('edge sem áudio');
+  const curto = /^\s*(nur|noor)\.?\s*$/i.test(String(texto));
+  const fala = async (entrada, opts) => {
+    const tts = new MsEdgeTTS();
+    await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(entrada, opts);
+    const partes = [];
+    await new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('edge tempo')), 20000);
+      audioStream.on('data', c => partes.push(c));
+      audioStream.on('end', () => { clearTimeout(t); ok(); });
+      audioStream.on('close', () => { clearTimeout(t); ok(); });
+      audioStream.on('error', e => { clearTimeout(t); no(e); });
+    });
+    try { tts.close(); } catch (e) {}
+    const b = Buffer.concat(partes);
+    if (b.length < 1500) throw new Error('edge sem áudio');
+    return b;
+  };
+  const opts = { rate: curto ? '-12%' : '-10%', pitch: '-3Hz', volume: '-12%' };
+  // "Noor" em inglês soa como "Nur" com o r audível
+  const ssml = curto ? '<lang xml:lang="en-US">Noor.</lang>' : esc.replace(/\bNur\b/g, '<lang xml:lang="en-US">Noor</lang>');
+  let b;
+  try { b = await fala(ssml, opts); } catch (e) { b = await fala(curto ? 'Noor.' : esc, opts); }
   return { audio: 'data:audio/mpeg;base64,' + b.toString('base64'), fonte: 'microsoft ' + voz };
 }
 
