@@ -16,10 +16,10 @@ addEventListener('pointerdown',unlock,{once:true});
 if(LIVEC)setTimeout(()=>{fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:'Nur.'})}).then(r=>r.json()).then(d=>{if(d.audio)vozCache.set('Nur.',d.audio)}).catch(()=>{})},2500);
 const vozCache=new Map();
 async function vozServidor(text){let url=vozCache.get(text);if(!url){const r=await fetch('/api/voz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:text})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.audio)throw new Error(d.erro||'voz');url=d.audio;vozCache.set(text,url)}player.src=url;await player.play()}
-const VOZ_FIXA=new Set();fetch('voz/lista.json').then(r=>r.json()).then(l=>l.forEach(k=>VOZ_FIXA.add(k))).catch(()=>{});
+const VOZ_FIXA=new Set();fetch('voz/lista.json?v=2').then(r=>r.json()).then(l=>l.forEach(k=>VOZ_FIXA.add(k))).catch(()=>{});
 const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(String(t).replace(/\s+/g,' ').trim())){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
 function say(text,opt){opt=opt||{};
- const fk=fnv(text);if(VOZ_FIXA.has(fk)){try{player.src='voz/'+fk+'.mp3';player.play().catch(()=>{})}catch(e){}return true}
+ const fk=fnv(text);if(VOZ_FIXA.has(fk)){try{player.src='voz/'+fk+'.mp3?v=2';player.play().catch(()=>{})}catch(e){}return true}
  if(LIVEC){vozServidor(text).catch(()=>{if(tts)tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{})});return true}
  if(tts){tts.speak(text,{voice:'glassy',language:'pt-BR'}).catch(()=>{});return true}
  return false}

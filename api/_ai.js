@@ -103,7 +103,7 @@ export async function voz(texto) {
   texto = String(texto).replace(/\bNOOR\b|\bNoor\b/g, 'Nur').replace(/"/g, '');
   const falhas = [];
   if (geminiKey()) {
-    const voice = process.env.GEMINI_VOZ || 'Aoede';
+    const voice = process.env.GEMINI_VOZ || 'Leda';
     const fala = `Fale em português do Brasil, com voz feminina calma, elegante e acolhedora, num ritmo natural: ${texto}`;
     for (const model of [process.env.GEMINI_TTS, 'gemini-2.5-flash-preview-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-pro-preview-tts'].filter(Boolean)) {
       try {
