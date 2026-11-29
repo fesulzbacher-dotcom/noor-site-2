@@ -112,7 +112,7 @@ function show(i){
 show(0);
 
 /* ================= ANTES DO SIM: uma tela, cinco capítulos ================= */
-const CH=[['I · O ateliê','Primeiro, a conversa.','Sobre você, o lugar, a hora do sim. Depois vêm o desenho e a prova, com cada ajuste marcado à mão.'],['II · Os detalhes','O que só você vai sentir.','Amarrações, forros e acabamentos pensados para o dia inteiro. Na última prova, a beleza encontra o vestido.'],['III · O sim','Vestir com a Amanda.','No dia, a equipe cuida do fechamento e da cauda. A própria Amanda pode vestir você, onde estiver.']];
+const CH=[['I · Os detalhes','O que só você vai sentir.','Amarrações, forros e acabamentos pensados para o dia inteiro. Na última prova, a beleza encontra o vestido.'],['II · O sim','Vestir com a Amanda.','No dia, a equipe cuida do fechamento e da cauda. A própria Amanda pode vestir você, onde estiver.']];
 const sim=$('.sim2'),sp=$$('.sim-pics img',sim),card=$('.sim-card',sim),tabs=$('.sim-tabs',sim);let si=0,simAuto=true,simT=0;
 tabs.innerHTML=CH.map((c,i)=>`<button type="button" role="tab" aria-selected="${i===0}"><b></b><span>${c[0].split(' · ')[0]}</span></button>`).join('');
 function chap(i){si=(i+CH.length)%CH.length;sp.forEach((p,k)=>p.classList.toggle('on',k===si));$$('button',tabs).forEach((b,k)=>{b.setAttribute('aria-selected',String(k===si));b.classList.remove('run');if(k===si&&simAuto&&!reduce){void b.offsetWidth;b.classList.add('run')}});

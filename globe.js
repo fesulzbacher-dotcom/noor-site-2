@@ -43,7 +43,7 @@ function build(){
   const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
    uniforms:{uT:{value:0},uA:{value:0},uN:{value:Math.max(14,Math.round(L*90))},uS:{value:Math.random()*100},uC:{value:new T.Color(AMARELO)}},
    vertexShader:'varying float vU;void main(){vU=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-   fragmentShader:'uniform float uT,uA,uN,uS;uniform vec3 uC;varying float vU;float h(float n){return fract(sin(n)*43758.5453);}void main(){float p=vU*uN;float id=floor(p);float seg=step(.18,fract(p))*step(fract(p),.82);float tick=floor(uT*7.0+h(id+uS)*7.0);float on=step(.42,h(id*1.7+uS+tick*3.1));float wave=.5+.5*sin(uT*2.2-vU*9.0+uS);float a=seg*(.16+.84*on*(.55+.45*wave));gl_FragColor=vec4(uC,a*uA);}'});
+   fragmentShader:'uniform float uT,uA,uN,uS;uniform vec3 uC;varying float vU;void main(){float h1=fract(uT*.16+uS*.13);float h2=fract(uT*.16+uS*.13+.5);float d1=vU-h1;float d2=vU-h2;float g=exp(-d1*d1*900.)+exp(-d2*d2*900.);float a=.32+.68*g;vec3 c=mix(uC,vec3(1.,.95,.78),g*.7);gl_FragColor=vec4(c,a*uA);}'});
   const line=new T.Mesh(geo,mat);world.add(line);
   const pulse=[];
   const dot=sprite(d.br?.02:.03,0);dot.position.copy(P(d));world.add(dot);
@@ -89,7 +89,7 @@ function loop(now){
  const br=D.filter(d=>d.br).concat([{n:'Rio de Janeiro',lat:-22.91,lon:-43.17,br:1},{n:'Belo Horizonte',lat:-19.92,lon:-43.94,br:1},{n:'Brasília',lat:-15.79,lon:-47.88,br:1}]);
  const sx=X(SP.lon),sy=Y(SP.lat);
  const arc=d=>{const x=X(d.lon),y=Y(d.lat),mx=(sx+x)/2,my=(sy+y)/2,dx=x-sx,dy=y-sy,L=Math.hypot(dx,dy),h=L*.28;return `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${(mx+dy/L*h).toFixed(1)} ${(my-dx/L*h).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`};
- lp.innerHTML=`<svg viewBox="0 0 ${W} ${W}">${br.map((d,i)=>`<path class="b" d="${arc(d)}"/><path class="p" style="--d:${(i*.37).toFixed(2)}s" d="${arc(d)}" pathLength="100"/><circle cx="${X(d.lon).toFixed(1)}" cy="${Y(d.lat).toFixed(1)}" r="1.8"/>`).join('')}<circle class="sp" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6"/></svg>${br.map(d=>`<span style="left:${(X(d.lon)/W*100).toFixed(1)}%;top:${(Y(d.lat)/W*100).toFixed(1)}%">${d.n.replace('Florianópolis','Floripa')}</span>`).join('')}<b>BRASIL</b>`;
+ lp.innerHTML=`<svg viewBox="0 0 ${W} ${W}">${br.map((d,i)=>`<path class="b" d="${arc(d)}"/><path class="p" style="--d:${(i*.37).toFixed(2)}s" d="${arc(d)}" pathLength="100"/><circle cx="${X(d.lon).toFixed(1)}" cy="${Y(d.lat).toFixed(1)}" r="1.8"/>`).join('')}<circle class="sp" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.6"/></svg>${br.map(d=>`<span style="left:${(X(d.lon)/W*100).toFixed(1)}%;top:${(Y(d.lat)/W*100).toFixed(1)}%">${d.n.replace('Florianópolis','Floripa')}</span>`).join('')}`;
  box.parentNode.appendChild(lp);
  document.addEventListener('click',e=>{if(e.target.closest('[data-view]'))lp.classList.toggle('off',document.querySelector('[data-view="globe"]').getAttribute('aria-pressed')==='true')});
 })();

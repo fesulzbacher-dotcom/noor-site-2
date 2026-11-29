@@ -685,3 +685,15 @@ p{text-align:inherit}
 .close.write p.sig .ink{opacity:1;animation:sigluz 7s ease-in-out 1.2s infinite!important}
 @keyframes sigluz{0%{background-position:100% 0}45%,100%{background-position:0 0}}
 .close p.sig .pen{display:none!important}
+
+.sim-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* lupa: linha contínua com a luz correndo por dentro, mesma espessura */
+.lupa .b{opacity:.42!important;stroke-width:1!important}
+.lupa .p{stroke-dasharray:12 88!important;stroke-dashoffset:100;opacity:1!important;stroke:#fff1c4!important;stroke-width:1!important;animation:lupaP 2.6s linear infinite var(--d)!important;filter:drop-shadow(0 0 2px #f6c548)}
+@keyframes lupaP{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.lupa b{display:none}
+/* WhatsApp acima da concierge */
+.wa{position:fixed;z-index:60;right:calc(max(10px,env(safe-area-inset-right)) + 22px);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 100px);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(14,12,10,.55);border:1px solid rgba(255,226,166,.45);box-shadow:0 0 18px rgba(37,211,102,.18);color:#e9f8ee;text-decoration:none}
+.wa svg{width:24px;height:24px}
+body.cg-open .wa{display:none}
+@media(max-aspect-ratio:1/1){.rotas .views{top:190px!important;bottom:auto!important;flex-direction:row!important;right:5vw!important}.rotas .views button{padding:7px 12px!important;font-size:11px!important;min-height:34px!important}}

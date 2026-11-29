@@ -2,6 +2,7 @@
 // Ordem: Google Gemini (gratuito para texto, visão e voz) → fal.ai → Pollinations (texto, sem chave).
 // O site nunca mostra o motivo técnico: só /api/status mostra o diagnóstico.
 import { falKey, motivo } from './_fal.js';
+import edge from 'msedge-tts';
 
 const limpa = v => String(v || '').trim().replace(/^['"]|['"]$/g, '').trim();
 export function geminiKey() {
@@ -99,9 +100,32 @@ function wav(pcm, rate = 24000) {
   h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]);
 }
+
+// voz neural da Microsoft (gratuita, sem chave): feminina, natural, pt-BR
+export async function vozEdge(texto, voz = process.env.EDGE_VOZ || 'pt-BR-FranciscaNeural') {
+  const { MsEdgeTTS, OUTPUT_FORMAT } = edge;
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+  const esc = String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const { audioStream } = tts.toStream(esc, { rate: '-6%', pitch: '+0Hz' });
+  const partes = [];
+  await new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('edge tempo')), 20000);
+    audioStream.on('data', c => partes.push(c));
+    audioStream.on('end', () => { clearTimeout(t); ok(); });
+    audioStream.on('close', () => { clearTimeout(t); ok(); });
+    audioStream.on('error', e => { clearTimeout(t); no(e); });
+  });
+  try { tts.close(); } catch (e) {}
+  const b = Buffer.concat(partes);
+  if (b.length < 1500) throw new Error('edge sem áudio');
+  return { audio: 'data:audio/mpeg;base64,' + b.toString('base64') };
+}
+
 export async function voz(texto) {
   texto = String(texto).replace(/\bNOOR\b|\bNoor\b/g, 'Nur').replace(/"/g, '');
   const falhas = [];
+  try { return await vozEdge(texto); } catch (e) { falhas.push('edge: ' + e.message); }
   if (geminiKey()) {
     const voice = process.env.GEMINI_VOZ || 'Despina';
     const fala = `Diga em português do Brasil, com voz feminina elegante, serena e acolhedora: ${texto}`;
